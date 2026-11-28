@@ -187,6 +187,24 @@ describe('SolicitudesTabla', () => {
 
     expect(screen.getByText('Detalle')).toBeInTheDocument();
   });
+
+  it('cada solicitud tiene un botón para abrir y cerrar su detalle (sirve con el teclado)', () => {
+    mostrar();
+
+    const boton = screen.getByRole('button', { name: 'Ver detalle de Impresora sin tinta' });
+    expect(boton).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(boton);
+    expect(screen.getByText('Detalle')).toBeInTheDocument();
+    const abierto = screen.getByRole('button', { name: 'Ocultar detalle de Impresora sin tinta' });
+    expect(abierto).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById(abierto.getAttribute('aria-controls')!)).toContainElement(
+      screen.getByText('Detalle'),
+    );
+
+    fireEvent.click(abierto);
+    expect(screen.queryByText('Detalle')).not.toBeInTheDocument();
+  });
 });
 
 describe('SolicitudesTabla: aprobar y rechazar', () => {
