@@ -113,12 +113,23 @@ export function SolicitudesTabla({
                     )}
                   </div>
 
-                  <div className="order-2 sm:order-4 w-8 flex justify-end text-gray-300 shrink-0">
+                  {/* La fila entera se abre con el mouse; la flecha es el botón para hacerlo con el teclado */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setExpandedId(isExpanded ? null : req.id);
+                    }}
+                    aria-expanded={isExpanded}
+                    aria-controls={`detalle-${req.id}`}
+                    aria-label={`${isExpanded ? 'Ocultar' : 'Ver'} detalle de ${req.titulo}`}
+                    className="order-2 sm:order-4 w-8 h-8 flex items-center justify-center rounded text-gray-400 hover:text-gray-600 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  >
                     <ChevronDown
                       size={18}
                       className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
                     />
-                  </div>
+                  </button>
 
                   {/* Estado y acciones: en celular van en su propia línea, debajo del título */}
                   <div className="order-3 w-full sm:w-auto flex items-center justify-between sm:justify-start gap-3 sm:gap-4">
@@ -163,15 +174,17 @@ export function SolicitudesTabla({
                   </div>
                 </div>
 
-                {isExpanded && (
-                  <SolicitudDetalle
-                    solicitud={req}
-                    esAdmin={esAdmin}
-                    onResponder={onResponder}
-                    onEditar={onEditar}
-                    onEliminar={eliminar}
-                  />
-                )}
+                <div id={`detalle-${req.id}`}>
+                  {isExpanded && (
+                    <SolicitudDetalle
+                      solicitud={req}
+                      esAdmin={esAdmin}
+                      onResponder={onResponder}
+                      onEditar={onEditar}
+                      onEliminar={eliminar}
+                    />
+                  )}
+                </div>
               </div>
             );
           })
