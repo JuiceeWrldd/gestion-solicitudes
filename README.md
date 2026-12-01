@@ -85,6 +85,7 @@ Cuentas de prueba (contraseña de todas: `demo1234`):
 
 - `admin@demo.test`: Laura Méndez, administradora.
 - `carlos@demo.test` y `ana@demo.test`: usuarios.
+- `sofia@demo.test`: integrante recién agregada; al entrar te pide crear tu contraseña (como pasa con una clave temporal).
 
 Los datos viven solo mientras la demo está encendida; al cerrarla (Ctrl + C) se borran, y la próxima vez arranca de nuevo con los mismos ejemplos. Los datos de ejemplo están en `scripts/datos-demo.mjs`.
 
