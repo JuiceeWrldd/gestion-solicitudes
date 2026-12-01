@@ -126,7 +126,7 @@ export function RegisterScreen({ onNavigateToLogin }: RegisterScreenProps) {
           <LogoBrand iconSize={44} layout="vertical" />
         </div>
 
-        <div className="bg-white rounded-2xl p-8 shadow-[0_8px_40px_rgba(30,63,174,0.12)]">
+        <div className="bg-superficie rounded-2xl p-8 shadow-[0_8px_40px_rgba(30,63,174,0.12)]">
           <h2 className="text-gray-900 text-2xl font-extrabold mb-1">Registra tu empresa</h2>
           <p className="text-gray-500 text-sm mb-6">Serás el administrador. Después podrás agregar a tu equipo.</p>
 
@@ -140,7 +140,7 @@ export function RegisterScreen({ onNavigateToLogin }: RegisterScreenProps) {
                 type="button"
                 onClick={handleGoogle}
                 disabled={cargandoGoogle || cargando}
-                className="w-full flex items-center justify-center gap-3 bg-white text-gray-700 border border-gray-200 py-3 rounded-lg text-[14px] font-semibold hover:bg-gray-50 transition-colors shadow-sm disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-3 bg-superficie text-gray-700 border border-gray-200 py-3 rounded-lg text-[14px] font-semibold hover:bg-gray-50 transition-colors shadow-sm disabled:opacity-60"
               >
                 <GoogleIcon />
                 {cargandoGoogle ? 'Conectando con Google...' : 'Registrarme con Google'}
@@ -235,7 +235,7 @@ export function RegisterScreen({ onNavigateToLogin }: RegisterScreenProps) {
         <div className="flex justify-center mt-6">
           <button
             onClick={onNavigateToLogin}
-            className="flex items-center gap-1.5 text-indigo-600 text-sm font-semibold hover:underline"
+            className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-300 text-sm font-semibold hover:underline"
           >
             <ArrowLeft size={16} /> Volver al inicio de sesión
           </button>

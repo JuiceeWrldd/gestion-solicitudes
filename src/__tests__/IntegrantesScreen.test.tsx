@@ -50,7 +50,7 @@ const llenarFormulario = (nombre: string, email: string, oficina: string) => {
 
 const crear = () => fireEvent.click(screen.getByRole('button', { name: 'Crear integrante' }));
 
-const filaDe = (nombre: string) => screen.getByText(nombre).closest('div.bg-white') as HTMLElement;
+const filaDe = (nombre: string) => screen.getByText(nombre).closest('div.bg-superficie') as HTMLElement;
 
 describe('IntegrantesScreen', () => {
   beforeEach(() => {

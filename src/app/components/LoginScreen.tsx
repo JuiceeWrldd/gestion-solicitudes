@@ -89,8 +89,8 @@ export function LoginScreen({ onNavigateToForgot, onNavigateToRegister }: LoginS
     <div className="min-h-screen flex font-sans bg-indigo-50">
       {/* Panel Hero (Solo Escritorio) */}
       <div className="hidden lg:flex flex-col justify-between w-[52%] relative overflow-hidden p-12 bg-gradient-to-br from-indigo-700 to-indigo-900">
-        <div className="absolute -top-20 -left-20 w-80 h-80 rounded-full bg-white opacity-10" />
-        <div className="absolute bottom-10 -right-16 w-96 h-96 rounded-full bg-white opacity-10" />
+        <div className="absolute -top-20 -left-20 w-80 h-80 rounded-full bg-superficie opacity-10" />
+        <div className="absolute bottom-10 -right-16 w-96 h-96 rounded-full bg-superficie opacity-10" />
 
         <LogoBrandWhite iconSize={52} />
 
@@ -119,7 +119,7 @@ export function LoginScreen({ onNavigateToForgot, onNavigateToRegister }: LoginS
             <LogoBrand iconSize={44} layout="vertical" />
           </div>
 
-          <div className="bg-white rounded-2xl p-8 lg:p-10 shadow-[0_8px_40px_rgba(30,63,174,0.12)]">
+          <div className="bg-superficie rounded-2xl p-8 lg:p-10 shadow-[0_8px_40px_rgba(30,63,174,0.12)]">
             <div className="mb-8">
               <h2 className="text-gray-900 text-2xl font-extrabold mb-1">Bienvenido de nuevo</h2>
               <p className="text-gray-500 text-sm">Entra con tu correo y tu contraseña.</p>
@@ -151,7 +151,7 @@ export function LoginScreen({ onNavigateToForgot, onNavigateToRegister }: LoginS
                       setEmail(e.target.value);
                       setErrors((p) => ({ ...p, email: undefined }));
                     }}
-                    className={`w-full py-3 pl-10 pr-3 border ${errors.email ? 'border-red-400 bg-red-50' : 'border-gray-200 bg-slate-50'} rounded-lg text-sm outline-none focus:border-indigo-600 focus:bg-white transition-colors`}
+                    className={`w-full py-3 pl-10 pr-3 border ${errors.email ? 'border-red-400 bg-red-50' : 'border-gray-200 bg-slate-50'} rounded-lg text-sm outline-none focus:border-indigo-600 focus:bg-superficie transition-colors`}
                   />
                 </div>
                 <ErrorCampo mensaje={errors.email} />
@@ -165,7 +165,7 @@ export function LoginScreen({ onNavigateToForgot, onNavigateToRegister }: LoginS
                   <button
                     type="button"
                     onClick={onNavigateToForgot}
-                    className="text-indigo-600 text-xs font-semibold hover:underline"
+                    className="text-indigo-600 dark:text-indigo-300 text-xs font-semibold hover:underline"
                   >
                     ¿Olvidaste tu contraseña?
                   </button>
@@ -183,7 +183,7 @@ export function LoginScreen({ onNavigateToForgot, onNavigateToRegister }: LoginS
                       setPassword(e.target.value);
                       setErrors((p) => ({ ...p, password: undefined }));
                     }}
-                    className={`w-full py-3 pl-10 pr-10 border ${errors.password ? 'border-red-400 bg-red-50' : 'border-gray-200 bg-slate-50'} rounded-lg text-sm outline-none focus:border-indigo-600 focus:bg-white transition-colors`}
+                    className={`w-full py-3 pl-10 pr-10 border ${errors.password ? 'border-red-400 bg-red-50' : 'border-gray-200 bg-slate-50'} rounded-lg text-sm outline-none focus:border-indigo-600 focus:bg-superficie transition-colors`}
                   />
                   <button
                     type="button"
@@ -202,7 +202,7 @@ export function LoginScreen({ onNavigateToForgot, onNavigateToRegister }: LoginS
                   id="remember"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                  className="w-4 h-4 rounded text-indigo-600 dark:text-indigo-300 focus:ring-indigo-500"
                 />
                 <label htmlFor="remember" className="text-gray-600 text-sm font-medium select-none cursor-pointer">
                   Mantener sesión iniciada
@@ -226,7 +226,7 @@ export function LoginScreen({ onNavigateToForgot, onNavigateToRegister }: LoginS
               <button
                 type="button"
                 onClick={handleGoogleLogin}
-                className="w-full flex items-center justify-center gap-3 bg-white text-gray-700 border border-gray-200 py-3 rounded-lg text-[14px] font-semibold hover:bg-gray-50 transition-colors shadow-sm"
+                className="w-full flex items-center justify-center gap-3 bg-superficie text-gray-700 border border-gray-200 py-3 rounded-lg text-[14px] font-semibold hover:bg-gray-50 transition-colors shadow-sm"
               >
                 <GoogleIcon />
                 Iniciar sesión con Google
@@ -238,7 +238,10 @@ export function LoginScreen({ onNavigateToForgot, onNavigateToRegister }: LoginS
             <p>¿Eres parte de una empresa? Pídele a tu administrador que te agregue.</p>
             <p>
               ¿Vas a administrar una empresa nueva?{' '}
-              <button onClick={onNavigateToRegister} className="text-indigo-600 font-semibold hover:underline">
+              <button
+                onClick={onNavigateToRegister}
+                className="text-indigo-600 dark:text-indigo-300 font-semibold hover:underline"
+              >
                 Regístrala aquí
               </button>
             </p>

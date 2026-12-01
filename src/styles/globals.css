@@ -6,6 +6,59 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Fondo de tarjetas y paneles: blanco en modo claro (se usa con bg-superficie) */
+@theme {
+  --color-superficie: #ffffff;
+}
+
+/* --- Modo oscuro ---
+ * Se activa con la clase "dark" en <html> (ver index.html y useTema). En vez de poner dark: en cada clase,
+ * aquí cambian los colores: los grises se invierten (el texto gray-900 pasa a claro, los fondos gray-50 a
+ * oscuros) y los fondos suaves de color (red-50, green-100...) pasan a tonos oscuros. El índigo no se toca
+ * porque es el color de los botones; donde se usa como texto lleva dark:text-indigo-300. */
+.dark {
+  color-scheme: dark;
+  --color-superficie: #161d2b;
+
+  --color-gray-50: #0f1420;
+  --color-gray-100: #1c2433;
+  --color-gray-200: #273042;
+  --color-gray-300: #364154;
+  --color-gray-400: #7d889b;
+  --color-gray-500: #9aa4b6;
+  --color-gray-600: #b4bdcb;
+  --color-gray-700: #ccd3de;
+  --color-gray-800: #dfe4ec;
+  --color-gray-900: #eef1f6;
+  --color-gray-950: #f8fafc;
+  --color-slate-50: #0f1420;
+
+  --color-indigo-50: #1e2148;
+  --color-indigo-100: #262a5c;
+  --color-red-50: #2a1619;
+  --color-red-100: #3a1d21;
+  --color-red-200: #5c2a30;
+  --color-red-500: #f87171;
+  --color-red-600: #f87171;
+  --color-green-50: #13251b;
+  --color-green-100: #173222;
+  --color-green-200: #1f4a30;
+  --color-green-500: #4ade80;
+  --color-green-600: #4ade80;
+  --color-green-700: #6ee7a0;
+  --color-green-800: #86efac;
+  --color-amber-100: #33280f;
+  --color-amber-200: #4d3a12;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-emerald-100: #0f2e25;
+  --color-emerald-200: #14463a;
+  --color-emerald-600: #34d399;
+  --color-blue-50: #14213a;
+  --color-blue-100: #1b2d4f;
+  --color-blue-800: #93c5fd;
+}
+
 /* --- Reset & Base Layer --- */
 @layer base {
   * {

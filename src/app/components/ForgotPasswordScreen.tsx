@@ -49,7 +49,7 @@ export function ForgotPasswordScreen({ onNavigateToLogin }: ForgotPasswordScreen
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
-          <div className="bg-white py-10 px-6 shadow-sm sm:rounded-2xl sm:px-10 border border-gray-100 text-center">
+          <div className="bg-superficie py-10 px-6 shadow-sm sm:rounded-2xl sm:px-10 border border-gray-100 text-center">
             <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-50 mb-6">
               <CheckCircle2 className="h-8 w-8 text-green-500" />
             </div>
@@ -78,7 +78,7 @@ export function ForgotPasswordScreen({ onNavigateToLogin }: ForgotPasswordScreen
       </div>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow-sm sm:rounded-2xl sm:px-10 border border-gray-100">
+        <div className="bg-superficie py-8 px-4 shadow-sm sm:rounded-2xl sm:px-10 border border-gray-100">
           <button
             onClick={onNavigateToLogin}
             className="flex items-center text-sm font-medium text-gray-500 hover:text-gray-900 mb-6 transition-colors"

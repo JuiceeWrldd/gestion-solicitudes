@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GESTION DE SOLICITUDES</title>
+    <!-- Pone el modo oscuro antes de pintar la página (si no, se vería un destello blanco). Ver useTema.ts -->
+    <script>
+      try {
+        const guardado = localStorage.getItem('tema');
+        if (guardado === 'oscuro' || (!guardado && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch {}
+    </script>
     <!-- Fuente Inter: va aquí y no en el CSS, porque allí el @import quedaba después de otras reglas y el navegador lo ignoraba -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -20,7 +20,7 @@ const GROSOR_BARRA = 16; // las barras nunca pasan de 24 px
 const ANCHO_MAXIMO = 80; // la barra más larga ocupa el 80 % del espacio; el resto es para su valor
 
 // Colores de texto: el color de la barra identifica, el texto va siempre en tinta neutra
-const TINTA = { principal: 'text-[#0b0b0b]', secundaria: 'text-[#52514e]', suave: 'text-[#898781]' };
+const TINTA = { principal: 'text-gray-950', secundaria: 'text-gray-600', suave: 'text-gray-500' };
 
 const solicitudesTexto = (n: number) => `${n} ${n === 1 ? 'solicitud' : 'solicitudes'}`;
 
@@ -33,7 +33,7 @@ export function GraficoBarras({ titulo, descripcion, columna, datos, verTabla }:
   const maximo = Math.max(1, ...datos.map((d) => d.cantidad));
 
   return (
-    <div className="bg-white p-6 rounded-2xl border border-gray-100">
+    <div className="bg-superficie p-6 rounded-2xl border border-gray-100">
       <h3 className={`${TINTA.principal} text-[15px] font-bold`}>{titulo}</h3>
       <p className={`${TINTA.suave} text-xs mt-0.5 mb-4`}>{descripcion}</p>
 
@@ -105,7 +105,7 @@ export function GraficoBarras({ titulo, descripcion, columna, datos, verTabla }:
                 {resaltada && (
                   <div
                     role="tooltip"
-                    className="pointer-events-none absolute left-[calc(8.5rem+0.75rem)] top-full z-10 mt-1 rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-md"
+                    className="pointer-events-none absolute left-[calc(8.5rem+0.75rem)] top-full z-10 mt-1 rounded-lg border border-gray-200 bg-superficie px-3 py-2 shadow-md"
                   >
                     <div className={`text-[13px] font-bold ${TINTA.principal}`}>{solicitudesTexto(d.cantidad)}</div>
                     <div className={`flex items-center gap-1.5 text-xs ${TINTA.secundaria}`}>

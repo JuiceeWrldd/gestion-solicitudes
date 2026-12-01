@@ -88,12 +88,12 @@ export function IntegrantesScreen({ orgId, adminUid }: IntegrantesScreenProps) {
             entrar tendrá que cambiarla.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <code className="rounded-lg bg-white border border-green-200 px-3 py-2 text-base font-bold tracking-wider text-gray-900">
+            <code className="rounded-lg bg-superficie border border-green-200 px-3 py-2 text-base font-bold tracking-wider text-gray-900">
               {claveGenerada.clave}
             </code>
             <button
               onClick={copiarClave}
-              className="flex items-center gap-2 rounded-lg border border-green-300 bg-white px-3 py-2 text-sm font-semibold text-green-700 hover:bg-green-100"
+              className="flex items-center gap-2 rounded-lg border border-green-300 bg-superficie px-3 py-2 text-sm font-semibold text-green-700 hover:bg-green-100"
             >
               <Copy size={14} /> {copiada ? 'Copiada' : 'Copiar'}
             </button>
@@ -110,7 +110,7 @@ export function IntegrantesScreen({ orgId, adminUid }: IntegrantesScreenProps) {
       <form
         onSubmit={crearIntegrante}
         noValidate
-        className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mb-8"
+        className="bg-superficie rounded-2xl border border-gray-100 shadow-sm p-5 mb-8"
       >
         <h2 className="text-gray-900 text-base font-bold mb-4 flex items-center gap-2">
           <UserPlus size={18} /> Agregar integrante
@@ -187,13 +187,13 @@ export function IntegrantesScreen({ orgId, adminUid }: IntegrantesScreenProps) {
             return (
               <div
                 key={i.id}
-                className={`bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-5 ${activo ? '' : 'opacity-60'}`}
+                className={`bg-superficie rounded-xl border border-gray-100 shadow-sm p-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-5 ${activo ? '' : 'opacity-60'}`}
               >
                 <div className="flex-1 min-w-0">
                   <div className="text-gray-900 text-sm font-semibold truncate">
                     {i.nombre}
                     {i.rol === 'admin' && (
-                      <span className="ml-2 rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-bold text-indigo-600">
+                      <span className="ml-2 rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-300">
                         Admin
                       </span>
                     )}
@@ -209,7 +209,7 @@ export function IntegrantesScreen({ orgId, adminUid }: IntegrantesScreenProps) {
                   value={i.departamento}
                   onChange={(e) => moverDeOficina(i.id, e.target.value)}
                   aria-label={`Oficina de ${i.nombre}`}
-                  className="md:w-56 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-600"
+                  className="md:w-56 rounded-lg border border-gray-200 bg-superficie px-3 py-2 text-sm outline-none focus:border-indigo-600"
                 >
                   {!DEPARTAMENTOS.includes(i.departamento) && <option value={i.departamento}>{i.departamento}</option>}
                   {DEPARTAMENTOS.map((d) => (

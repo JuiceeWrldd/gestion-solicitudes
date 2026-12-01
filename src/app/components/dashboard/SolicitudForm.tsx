@@ -91,7 +91,7 @@ export function SolicitudForm({ inicial, onGuardar, onCancelar, onTerminado }: S
           {esEdicion ? 'Editar solicitud' : 'Nueva solicitud'}
         </h1>
       </div>
-      <div className="bg-white rounded-2xl p-6 lg:p-8 max-w-2xl shadow-[0_2px_20px_rgba(30,63,174,0.08)]">
+      <div className="bg-superficie rounded-2xl p-6 lg:p-8 max-w-2xl shadow-[0_2px_20px_rgba(30,63,174,0.08)]">
         <div className="flex flex-col gap-5">
           <div>
             <label htmlFor="sol-titulo" className={etiqueta}>

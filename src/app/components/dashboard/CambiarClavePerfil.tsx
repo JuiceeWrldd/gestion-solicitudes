@@ -22,7 +22,7 @@ export function CambiarClavePerfil() {
 
   if (!usaClave) {
     return (
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mt-6">
+      <div className="bg-superficie rounded-2xl p-6 shadow-sm border border-gray-100 mt-6">
         <h2 className="text-gray-900 text-base font-bold mb-1">Contraseña</h2>
         <p className="text-gray-500 text-sm">
           Entras con tu cuenta de Google, así que tu contraseña se cambia desde Google.
@@ -94,7 +94,11 @@ export function CambiarClavePerfil() {
   );
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mt-6">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="bg-superficie rounded-2xl p-6 shadow-sm border border-gray-100 mt-6"
+    >
       <h2 className="text-gray-900 text-base font-bold mb-4">Cambiar contraseña</h2>
 
       {mensaje && (

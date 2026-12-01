@@ -18,7 +18,12 @@ export function InicioSection({ solicitudes, esAdmin }: InicioSectionProps) {
   const completadas = solicitudes.filter((req) => req.estado === 'Aprobada' || req.estado === 'Rechazada').length;
 
   const tarjetas = [
-    { label: 'Total', value: total, icon: <FileText size={20} />, clase: 'bg-indigo-50 text-[#1E3FAE]' },
+    {
+      label: 'Total',
+      value: total,
+      icon: <FileText size={20} />,
+      clase: 'bg-indigo-50 text-[#1E3FAE] dark:text-indigo-300',
+    },
     { label: 'En revisión', value: pendientes, icon: <Clock size={20} />, clase: 'bg-amber-100 text-amber-600' },
     {
       label: 'Resueltas',
@@ -49,7 +54,7 @@ export function InicioSection({ solicitudes, esAdmin }: InicioSectionProps) {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         {tarjetas.map((stat) => (
-          <div key={stat.label} className="bg-white p-6 rounded-2xl border border-gray-100">
+          <div key={stat.label} className="bg-superficie p-6 rounded-2xl border border-gray-100">
             <div className="flex items-center gap-4">
               <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${stat.clase}`}>{stat.icon}</div>
               <div>
@@ -70,7 +75,7 @@ export function InicioSection({ solicitudes, esAdmin }: InicioSectionProps) {
             <div
               role="group"
               aria-label="Forma de ver los datos"
-              className="inline-flex rounded-lg border border-gray-200 bg-white p-0.5"
+              className="inline-flex rounded-lg border border-gray-200 bg-superficie p-0.5"
             >
               <button onClick={() => setVerTabla(false)} aria-pressed={!verTabla} className={botonVista(!verTabla)}>
                 Gráfica
