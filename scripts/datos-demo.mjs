@@ -2,6 +2,7 @@
 // Escribe directo en los emuladores (sin pasar por las reglas), así que solo sirve en local.
 // Cuentas de prueba (contraseña de todas: demo1234):
 //   admin@demo.test (administradora), carlos@demo.test y ana@demo.test (usuarios)
+//   sofia@demo.test: integrante recién agregada, que al entrar debe crear su contraseña
 
 const PROYECTO = 'demo-gestion-solicitudes';
 const AUTH = `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROYECTO}`;
@@ -14,6 +15,14 @@ const PERSONAS = [
   { uid: 'laura', nombre: 'Laura Méndez', email: 'admin@demo.test', rol: 'admin', departamento: 'Dirección General' },
   { uid: 'carlos', nombre: 'Carlos Pérez', email: 'carlos@demo.test', rol: 'usuario', departamento: 'Logística' },
   { uid: 'ana', nombre: 'Ana Gómez', email: 'ana@demo.test', rol: 'usuario', departamento: 'Recursos Humanos' },
+  {
+    uid: 'sofia',
+    nombre: 'Sofía Ríos',
+    email: 'sofia@demo.test',
+    rol: 'usuario',
+    departamento: 'Operaciones',
+    debeCambiarClave: true,
+  },
 ];
 
 const hace = (dias, horas = 0) => new Date(Date.now() - (dias * 24 + horas) * 3600 * 1000);
@@ -123,7 +132,7 @@ for (const p of PERSONAS) {
     rol: p.rol,
     orgId: ORG,
     activo: true,
-    debeCambiarClave: false,
+    debeCambiarClave: p.debeCambiarClave ?? false,
     fechaRegistro: hace(30),
   });
 }
@@ -145,4 +154,4 @@ for (const [i, [uid, titulo, tipo, prioridad, estado, fecha, descripcion, respue
   });
 }
 
-console.log('Datos de ejemplo listos. Entra con admin@demo.test / demo1234 (o carlos@ / ana@demo.test).');
+console.log('Datos de ejemplo listos. Entra con admin@demo.test / demo1234 (o carlos@, ana@ o sofia@demo.test).');
