@@ -11,7 +11,7 @@ describe('claseCampo', () => {
   it('las pantallas de acceso usan el fondo gris y más alto', () => {
     expect(claseCampo(undefined, 'acceso')).toContain('bg-slate-50');
     expect(claseCampo(undefined, 'acceso')).toContain('py-3');
-    expect(claseCampo()).toContain('bg-white');
+    expect(claseCampo()).toContain('bg-superficie');
     expect(claseCampo()).toContain('py-2.5');
   });
 });

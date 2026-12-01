@@ -59,7 +59,7 @@ export function SolicitudesTabla({
         />
       )}
 
-      <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+      <div className="bg-superficie rounded-2xl overflow-hidden shadow-sm border border-gray-100">
         <div className="hidden sm:flex items-center px-5 py-3 bg-gray-50 border-b border-gray-100">
           <span className="text-gray-500 text-xs font-semibold flex-1">Solicitud</span>
           <span className="text-gray-500 text-xs font-semibold w-[120px]">Estado</span>
@@ -77,7 +77,7 @@ export function SolicitudesTabla({
             {hayFiltros(filtros) && (
               <button
                 onClick={() => setFiltros(SIN_FILTROS)}
-                className="block mx-auto mt-2 text-sm font-semibold text-indigo-600 hover:underline"
+                className="block mx-auto mt-2 text-sm font-semibold text-indigo-600 dark:text-indigo-300 hover:underline"
               >
                 Limpiar filtros
               </button>
@@ -95,7 +95,7 @@ export function SolicitudesTabla({
                   className={`flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-3 sm:gap-4 p-4 sm:p-5 cursor-pointer transition-colors ${isExpanded ? 'bg-indigo-50/20' : 'hover:bg-gray-50'}`}
                 >
                   <div className="hidden sm:flex w-10 h-10 rounded-lg items-center justify-center bg-indigo-50 shrink-0">
-                    <FileText size={18} className="text-indigo-600" />
+                    <FileText size={18} className="text-indigo-600 dark:text-indigo-300" />
                   </div>
 
                   {/* Título y datos: arriba en celular, junto a la flecha */}
@@ -107,7 +107,7 @@ export function SolicitudesTabla({
                       <span className="font-medium">{req.id.slice(0, 8)}</span> · {req.tipo}
                     </div>
                     {esAdmin && (
-                      <span className="block w-fit mt-1.5 text-indigo-500 text-xs font-medium bg-indigo-50 px-1.5 py-0.5 rounded max-w-full truncate">
+                      <span className="block w-fit mt-1.5 text-indigo-500 dark:text-indigo-300 text-xs font-medium bg-indigo-50 px-1.5 py-0.5 rounded max-w-full truncate">
                         De: {req.autorNombre}
                       </span>
                     )}

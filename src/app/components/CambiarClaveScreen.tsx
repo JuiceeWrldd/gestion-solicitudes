@@ -47,7 +47,7 @@ export function CambiarClaveScreen({ onListo, onCerrarSesion }: CambiarClaveScre
     <div className="min-h-screen flex items-center justify-center p-6 bg-indigo-50 font-sans">
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-2xl p-8 w-full max-w-[420px] shadow-[0_8px_40px_rgba(30,63,174,0.12)]"
+        className="bg-superficie rounded-2xl p-8 w-full max-w-[420px] shadow-[0_8px_40px_rgba(30,63,174,0.12)]"
       >
         <h2 className="text-gray-900 text-2xl font-extrabold mb-1">Crea tu contraseña</h2>
         <p className="text-gray-500 text-sm mb-6">

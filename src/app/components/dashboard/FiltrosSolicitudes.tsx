@@ -11,7 +11,7 @@ interface FiltrosSolicitudesProps {
 }
 
 const selectClase =
-  'w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-indigo-600';
+  'w-full rounded-lg border border-gray-200 bg-superficie px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-indigo-600';
 
 export function FiltrosSolicitudes({ filtros, onCambiar, total, mostrando }: FiltrosSolicitudesProps) {
   const activos = hayFiltros(filtros);
@@ -26,7 +26,7 @@ export function FiltrosSolicitudes({ filtros, onCambiar, total, mostrando }: Fil
           placeholder="Buscar por título, detalle, autor o referencia..."
           value={filtros.texto}
           onChange={(e) => onCambiar({ ...filtros, texto: e.target.value })}
-          className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-indigo-600"
+          className="w-full rounded-lg border border-gray-200 bg-superficie py-2.5 pl-9 pr-3 text-sm outline-none focus:border-indigo-600"
         />
       </div>
 
@@ -79,7 +79,7 @@ export function FiltrosSolicitudes({ filtros, onCambiar, total, mostrando }: Fil
         {activos && (
           <button
             onClick={() => onCambiar(SIN_FILTROS)}
-            className="flex items-center gap-1 font-semibold text-indigo-600 hover:underline"
+            className="flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-300 hover:underline"
           >
             <X size={14} /> Limpiar filtros
           </button>

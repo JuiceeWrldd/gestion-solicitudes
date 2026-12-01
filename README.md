@@ -15,6 +15,8 @@ Proyecto final del SENA: una aplicación web para la gestión de solicitudes, co
 | ![Lista de solicitudes con una abierta](docs/capturas/solicitudes.png) | ![Formulario de nueva solicitud](docs/capturas/nueva-solicitud.png) |
 | **Integrantes** | **En el celular** |
 | ![Integrantes de la empresa](docs/capturas/integrantes.png) | <img src="docs/capturas/celular.png" alt="Inicio en el celular" width="220" /> |
+| **Modo oscuro** | |
+| ![Inicio en modo oscuro](docs/capturas/oscuro.png) | |
 
 Las capturas son del modo demo, con datos de ejemplo (ver [Probar sin cuenta](#probar-sin-cuenta-modo-demo)).
 
@@ -29,6 +31,7 @@ Las capturas son del modo demo, con datos de ejemplo (ver [Probar sin cuenta](#p
 - Rol de **administrador**: ver las solicitudes de su empresa, aprobarlas o rechazarlas, y responder a ellas.
 - El administrador también agrega integrantes a su empresa (con una contraseña temporal que cada persona cambia en su primer ingreso), define en qué oficina está cada uno y puede desactivarlos.
 - Cada empresa ve solo sus propios datos.
+- Modo oscuro: sigue la preferencia del sistema y se puede cambiar desde el menú (la elección se recuerda).
 
 ## Tecnologías
 

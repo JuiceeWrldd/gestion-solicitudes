@@ -33,7 +33,7 @@ export function SolicitudDetalle({
 
   return (
     <div className="px-3 sm:px-5 pb-4 sm:pb-5 bg-indigo-50/10">
-      <div className="bg-white p-4 sm:p-5 rounded-xl border border-gray-100 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="bg-superficie p-4 sm:p-5 rounded-xl border border-gray-100 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-2">
           <h4 className={`${subtitulo} mb-2`}>Detalle</h4>
           <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap break-words">{req.descripcion}</p>

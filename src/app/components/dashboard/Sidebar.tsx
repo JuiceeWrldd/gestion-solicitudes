@@ -1,5 +1,6 @@
-import { LogOut } from 'lucide-react';
+import { LogOut, Moon, Sun } from 'lucide-react';
 import { LogoBrandWhite } from '../LogoMark';
+import type { Tema } from '../../hooks/useTema';
 
 export type NavItem = 'inicio' | 'nueva' | 'mis' | 'integrantes' | 'perfil';
 
@@ -16,9 +17,20 @@ interface SidebarProps {
   rolTexto: string;
   onSeleccionar: (id: NavItem) => void;
   onCerrarSesion: () => void;
+  tema: Tema;
+  onAlternarTema: () => void;
 }
 
-export function Sidebar({ items, activo, nombre, rolTexto, onSeleccionar, onCerrarSesion }: SidebarProps) {
+export function Sidebar({
+  items,
+  activo,
+  nombre,
+  rolTexto,
+  onSeleccionar,
+  onCerrarSesion,
+  tema,
+  onAlternarTema,
+}: SidebarProps) {
   return (
     <div className="flex flex-col h-full">
       <div className="p-6 pb-8">
@@ -51,6 +63,13 @@ export function Sidebar({ items, activo, nombre, rolTexto, onSeleccionar, onCerr
             <div className="text-white/55 text-[11px]">{rolTexto}</div>
           </div>
         </div>
+        <button
+          onClick={onAlternarTema}
+          aria-pressed={tema === 'oscuro'}
+          className="flex items-center gap-2 w-full px-3 py-2 mb-2 rounded-lg bg-white/10 text-white/80 text-[13px] font-semibold hover:bg-white/15 hover:text-white transition-colors"
+        >
+          {tema === 'oscuro' ? <Sun size={15} /> : <Moon size={15} />} Modo oscuro
+        </button>
         <button
           onClick={onCerrarSesion}
           className="flex items-center gap-2 w-full px-3 py-2 rounded-lg bg-red-600/25 text-red-300 border border-red-600/30 text-[13px] font-semibold hover:bg-red-600/35 transition-colors"

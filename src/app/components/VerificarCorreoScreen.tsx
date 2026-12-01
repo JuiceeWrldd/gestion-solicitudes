@@ -65,7 +65,7 @@ export function VerificarCorreoScreen({ email, onVerificado, onCerrarSesion }: V
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-indigo-50 font-sans">
-      <div className="bg-white rounded-2xl p-8 w-full max-w-[440px] text-center shadow-[0_8px_40px_rgba(30,63,174,0.12)]">
+      <div className="bg-superficie rounded-2xl p-8 w-full max-w-[440px] text-center shadow-[0_8px_40px_rgba(30,63,174,0.12)]">
         <h2 className="text-gray-900 text-xl font-extrabold mb-2">Verifica tu correo</h2>
         <p className="text-gray-500 text-sm leading-relaxed mb-6">
           Para administrar tu empresa necesitamos confirmar que <strong className="text-gray-900">{email}</strong> es

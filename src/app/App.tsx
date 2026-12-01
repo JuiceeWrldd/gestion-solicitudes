@@ -29,7 +29,7 @@ export default function App() {
   // Splash screen mientras Firebase verifica el token
   if (cargandoSesion) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-[#F9FAFB]">
+      <div className="h-screen w-screen flex items-center justify-center bg-slate-50">
         <div className="w-10 h-10 border-4 border-[#1E3FAE] border-t-transparent rounded-full animate-spin"></div>
       </div>
     );

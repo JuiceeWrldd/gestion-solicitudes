@@ -4,6 +4,7 @@ import { Home, FilePlus, FileText, User, Users, Menu, X } from 'lucide-react';
 import { auth } from '../config/firebase';
 import { usePerfil } from '../hooks/usePerfil';
 import { useSolicitudes } from '../hooks/useSolicitudes';
+import { useTema } from '../hooks/useTema';
 import type { DatosSolicitud } from '../services/solicitudes';
 import type { Solicitud } from '../types';
 import { Sidebar, type ItemMenu, type NavItem } from './dashboard/Sidebar';
@@ -41,6 +42,7 @@ export function DashboardScreen({ onNavigateToLogin }: DashboardScreenProps) {
     reintentar,
   } = usePerfil();
   const { solicitudes, cargando, cambiarEstado, responder, eliminar, guardar } = useSolicitudes(perfil, setErrorMsg);
+  const { tema, alternarTema } = useTema();
 
   // Misma función en cada render, para que el aviso de "Solicitud enviada" no reinicie su espera
   const irAMisSolicitudes = useCallback(() => setActiveNav('mis'), []);
@@ -159,6 +161,8 @@ export function DashboardScreen({ onNavigateToLogin }: DashboardScreenProps) {
       rolTexto={esAdmin ? 'Administrador' : perfil?.departamento || 'Usuario'}
       onSeleccionar={irA}
       onCerrarSesion={cerrarSesion}
+      tema={tema}
+      onAlternarTema={alternarTema}
     />
   );
 
@@ -217,7 +221,7 @@ export function DashboardScreen({ onNavigateToLogin }: DashboardScreenProps) {
       </aside>
 
       <main className="flex-1 lg:ml-64 flex flex-col min-h-screen min-w-0">
-        <header className="sticky top-0 z-40 flex items-center gap-3 px-4 sm:px-8 h-16 bg-white border-b border-gray-100 shadow-sm">
+        <header className="sticky top-0 z-40 flex items-center gap-3 px-4 sm:px-8 h-16 bg-superficie border-b border-gray-100 shadow-sm">
           <button
             onClick={() => setSidebarOpen(true)}
             aria-label="Abrir menú"
