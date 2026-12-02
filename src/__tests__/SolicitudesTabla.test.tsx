@@ -1,7 +1,14 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { SolicitudesTabla } from '../app/components/dashboard/SolicitudesTabla';
+import { descargarCsv } from '../app/utils/csv';
 import type { Solicitud } from '../app/types';
+
+// Se arma el CSV de verdad, pero no se descarga (jsdom no sabe descargar archivos)
+vi.mock('../app/utils/csv', async (original) => ({
+  ...(await original<typeof import('../app/utils/csv')>()),
+  descargarCsv: vi.fn(),
+}));
 
 const solicitud = (extra: Partial<Solicitud>): Solicitud => ({
   id: 'abcdefgh12345',
@@ -267,5 +274,32 @@ describe('SolicitudesTabla: aprobar y rechazar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Aprobar Impresora sin tinta' }));
 
     expect(screen.queryByText('Detalle')).not.toBeInTheDocument();
+  });
+});
+
+describe('SolicitudesTabla: exportar', () => {
+  afterEach(() => vi.mocked(descargarCsv).mockClear());
+
+  it('descarga las que se están viendo, con los filtros puestos', () => {
+    mostrar();
+    buscar('camion');
+
+    fireEvent.click(screen.getByRole('button', { name: /Exportar/ }));
+
+    expect(descargarCsv).toHaveBeenCalledTimes(1);
+    const [csv, nombre] = vi.mocked(descargarCsv).mock.calls[0];
+    expect(csv).toContain('Camión para el despacho');
+    expect(csv).not.toContain('Impresora sin tinta');
+    expect(nombre).toMatch(/^solicitudes-\d{4}-\d{2}-\d{2}\.csv$/);
+  });
+
+  it('no aparece mientras carga ni cuando no hay nada que exportar', () => {
+    const { unmount } = mostrar({ cargando: true });
+    expect(screen.queryByRole('button', { name: /Exportar/ })).not.toBeInTheDocument();
+    unmount();
+
+    mostrar();
+    buscar('no existe nada así');
+    expect(screen.queryByRole('button', { name: /Exportar/ })).not.toBeInTheDocument();
   });
 });
