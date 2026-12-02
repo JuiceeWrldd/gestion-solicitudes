@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronDown, FileText } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, Download, FileText } from 'lucide-react';
 import { statusConfig } from '../../config/solicitudes';
 import { SolicitudDetalle } from './SolicitudDetalle';
 import { FiltrosSolicitudes } from './FiltrosSolicitudes';
 import { SIN_FILTROS, filtrarSolicitudes, hayFiltros, type Filtros } from '../../utils/filtros';
+import { descargarCsv, nombreCsv, solicitudesACsv } from '../../utils/csv';
 import type { EstadoSolicitud, Solicitud } from '../../types';
 
 interface SolicitudesTablaProps {
@@ -44,10 +45,19 @@ export function SolicitudesTabla({
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-7">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
         <h1 className="text-gray-900 text-[26px] font-extrabold">
           {esAdmin ? 'Solicitudes de la empresa' : 'Mis solicitudes'}
         </h1>
+        {/* Descarga lo que se está viendo: si hay filtros, solo las que coinciden */}
+        {!cargando && visibles.length > 0 && (
+          <button
+            onClick={() => descargarCsv(solicitudesACsv(visibles), nombreCsv())}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200 bg-superficie text-gray-700 text-sm font-semibold hover:bg-gray-50 transition-colors"
+          >
+            <Download size={16} /> Exportar a Excel (CSV)
+          </button>
+        )}
       </div>
 
       {!cargando && solicitudes.length > 0 && (
