@@ -29,6 +29,7 @@ Las capturas son del modo demo, con datos de ejemplo (ver [Probar sin cuenta](#p
 - Inicio con el total de solicitudes y gráficas de cómo se reparten por estado y por categoría, con vista de tabla.
 - Búsqueda y filtros en la lista de solicitudes: por texto (sin importar mayúsculas ni tildes), estado, prioridad y categoría.
 - Exportar a Excel (CSV) las solicitudes que se están viendo, con los filtros aplicados.
+- Cada sección del panel tiene su propia dirección (por ejemplo `#/solicitudes`): al recargar se queda donde estabas y los botones Atrás y Adelante del navegador funcionan.
 - Rol de **administrador**: ver las solicitudes de su empresa, aprobarlas o rechazarlas, y responder a ellas.
 - El administrador también agrega integrantes a su empresa (con una contraseña temporal que cada persona cambia en su primer ingreso), define en qué oficina está cada uno y puede desactivarlos.
 - Cada empresa ve solo sus propios datos.

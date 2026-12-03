@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { DashboardScreen } from '../app/components/DashboardScreen';
+import { limpiarDireccion } from '../app/hooks/useSeccion';
 
 // El usuario conectado y su perfil, que cada prueba ajusta
 const sesion = vi.hoisted(() => ({
@@ -9,6 +10,7 @@ const sesion = vi.hoisted(() => ({
     email: 'ana@empresa.com',
     displayName: 'Ana Gómez',
     emailVerified: false,
+    providerData: [{ providerId: 'password' }],
     reload: vi.fn(),
     getIdToken: vi.fn(),
   },
@@ -147,5 +149,46 @@ describe('DashboardScreen: mientras carga el perfil', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(sesion.reintentar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('DashboardScreen: dirección de cada sección', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    limpiarDireccion();
+    sesion.usuario.emailVerified = true;
+    sesion.cargando = false;
+    sesion.error = false;
+  });
+
+  it('al cambiar de sección cambia la dirección, y al recargar se vuelve a la misma', () => {
+    sesion.perfil = perfil('usuario');
+    const { unmount } = mostrar();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Perfil' })[0]);
+    expect(window.location.hash).toBe('#/perfil');
+    unmount();
+
+    mostrar();
+    expect(screen.getAllByRole('button', { name: 'Perfil' })[0]).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('un usuario que llega a la dirección de Integrantes ve el formulario, no la lista del equipo', () => {
+    sesion.perfil = perfil('usuario');
+    window.location.hash = '#/integrantes';
+    mostrar();
+
+    expect(screen.getAllByRole('button', { name: 'Nueva solicitud' })[0]).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByText('Agregar integrante')).not.toBeInTheDocument();
+  });
+
+  it('al cerrar sesión se borra la sección de la dirección', () => {
+    sesion.perfil = perfil('usuario');
+    window.location.hash = '#/perfil';
+    mostrar();
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Cerrar Sesión/ })[0]);
+
+    expect(window.location.hash).toBe('');
   });
 });
