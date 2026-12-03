@@ -5,6 +5,7 @@ import { auth } from '../config/firebase';
 import { usePerfil } from '../hooks/usePerfil';
 import { useSolicitudes } from '../hooks/useSolicitudes';
 import { useTema } from '../hooks/useTema';
+import { limpiarDireccion, useSeccion } from '../hooks/useSeccion';
 import type { DatosSolicitud } from '../services/solicitudes';
 import type { Solicitud } from '../types';
 import { Sidebar, type ItemMenu, type NavItem } from './dashboard/Sidebar';
@@ -23,7 +24,7 @@ interface DashboardScreenProps {
 }
 
 export function DashboardScreen({ onNavigateToLogin }: DashboardScreenProps) {
-  const [activeNav, setActiveNav] = useState<NavItem>('nueva');
+  const [seccionPedida, setActiveNav] = useSeccion('nueva');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -45,13 +46,16 @@ export function DashboardScreen({ onNavigateToLogin }: DashboardScreenProps) {
   const { tema, alternarTema } = useTema();
 
   // Misma función en cada render, para que el aviso de "Solicitud enviada" no reinicie su espera
-  const irAMisSolicitudes = useCallback(() => setActiveNav('mis'), []);
+  const irAMisSolicitudes = useCallback(() => setActiveNav('mis'), [setActiveNav]);
 
   const esAdmin = perfil?.rol === 'admin';
+  // Integrantes es solo del admin: si otra persona llega con esa dirección, ve el formulario
+  const activeNav = seccionPedida === 'integrantes' && !esAdmin ? 'nueva' : seccionPedida;
   const nombre = auth.currentUser?.displayName ?? '';
 
   const cerrarSesion = () => {
     signOut(auth);
+    limpiarDireccion();
     onNavigateToLogin();
   };
 
