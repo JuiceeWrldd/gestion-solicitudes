@@ -3,7 +3,7 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDocs,
+  onSnapshot,
   query,
   serverTimestamp,
   updateDoc,
@@ -27,16 +27,20 @@ export interface DatosSolicitud {
   prioridad: Prioridad;
 }
 
+// Datos del documento. Una solicitud recién creada en este navegador todavía no tiene la fecha del
+// servidor: con "estimate" se usa la hora local mientras llega, en vez de quedar vacía.
+const leer = (d: QueryDocumentSnapshot<DocumentData>) => d.data({ serverTimestamps: 'estimate' });
+
 // Convierte los documentos de Firestore en solicitudes listas para mostrar, las más recientes primero
 // (se ordena aquí para no depender de índices en Firestore)
 export function aSolicitudes(docs: QueryDocumentSnapshot<DocumentData>[]): Solicitud[] {
   const ahora = Date.now();
   const ordenados = [...docs].sort(
-    (a, b) => (b.data().fecha?.toMillis() ?? ahora) - (a.data().fecha?.toMillis() ?? ahora),
+    (a, b) => (leer(b).fecha?.toMillis() ?? ahora) - (leer(a).fecha?.toMillis() ?? ahora),
   );
 
   return ordenados.map((d) => {
-    const data = d.data();
+    const data = leer(d);
     const fecha = data.fecha?.toDate();
     return {
       id: d.id,
@@ -54,16 +58,23 @@ export function aSolicitudes(docs: QueryDocumentSnapshot<DocumentData>[]): Solic
   });
 }
 
-// El admin ve las solicitudes de su empresa
-export async function obtenerSolicitudesDeEmpresa(orgId: string): Promise<Solicitud[]> {
-  const snap = await getDocs(query(collection(db, 'solicitudes'), where('orgId', '==', orgId)));
-  return aSolicitudes(snap.docs);
-}
+// De quién son las solicitudes que se quieren ver: el admin ve las de su empresa; el usuario, solo las suyas
+export type DeQuien = { empresa: string } | { usuario: string };
 
-// El usuario ve solo las suyas
-export async function obtenerSolicitudesDeUsuario(uid: string): Promise<Solicitud[]> {
-  const snap = await getDocs(query(collection(db, 'solicitudes'), where('usuarioId', '==', uid)));
-  return aSolicitudes(snap.docs);
+// Escucha las solicitudes en tiempo real: alCambiar recibe la lista al empezar y cada vez que alguien crea,
+// cambia o borra una (en este navegador o en otro). Devuelve la función que deja de escuchar.
+export function escucharSolicitudes(
+  deQuien: DeQuien,
+  alCambiar: (solicitudes: Solicitud[]) => void,
+  alFallar: (error: Error) => void,
+): () => void {
+  const condicion =
+    'empresa' in deQuien ? where('orgId', '==', deQuien.empresa) : where('usuarioId', '==', deQuien.usuario);
+  return onSnapshot(
+    query(collection(db, 'solicitudes'), condicion),
+    (snap) => alCambiar(aSolicitudes(snap.docs)),
+    alFallar,
+  );
 }
 
 // El nombre y el correo del autor tienen que ser los de su perfil y su cuenta: las reglas lo comprueban

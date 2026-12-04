@@ -75,6 +75,23 @@ describe('aSolicitudes', () => {
   });
 });
 
+describe('aSolicitudes: solicitud recién creada en este navegador', () => {
+  // Como Firestore: sin la opción "estimate", la fecha del servidor todavía no existe (null)
+  const recienCreada = {
+    id: 'nueva',
+    data: (opciones?: { serverTimestamps?: string }) => ({
+      titulo: 'Recién creada',
+      fecha: opciones?.serverTimestamps === 'estimate' ? fecha(Date.UTC(2026, 11, 3, 15)) : null,
+    }),
+  } as unknown as QueryDocumentSnapshot<DocumentData>;
+
+  it('muestra la fecha estimada mientras llega la del servidor, en vez de "Reciente"', () => {
+    const [s] = aSolicitudes([recienCreada]);
+    expect(s.fecha).not.toBe('Reciente');
+    expect(s.hora).not.toBe('');
+  });
+});
+
 describe('colores de prioridad y estado', () => {
   it('cada prioridad tiene su propio color', () => {
     expect(new Set(Object.values(clasePrioridad)).size).toBe(3);

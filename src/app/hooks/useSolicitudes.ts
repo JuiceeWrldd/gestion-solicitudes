@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { auth } from '../config/firebase';
 import {
   actualizarEstadoSolicitud,
   borrarSolicitud,
   crearSolicitud,
   editarSolicitud,
+  escucharSolicitudes,
   guardarRespuestaAdmin,
-  obtenerSolicitudesDeEmpresa,
-  obtenerSolicitudesDeUsuario,
   type DatosSolicitud,
 } from '../services/solicitudes';
 import type { EstadoSolicitud, PerfilUsuario, Solicitud } from '../types';
 
-// Lista de solicitudes y las acciones sobre ellas. Cada acción avisa con onError si falla.
+// Lista de solicitudes, al día en tiempo real, y las acciones sobre ellas. Cada acción avisa con onError
+// si falla. Las acciones no tocan la lista: Firestore avisa del cambio y la lista se actualiza sola.
 export function useSolicitudes(perfil: PerfilUsuario | null, onError: (mensaje: string) => void) {
   const [solicitudes, setSolicitudes] = useState<Solicitud[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -21,38 +21,37 @@ export function useSolicitudes(perfil: PerfilUsuario | null, onError: (mensaje: 
   const orgId = perfil?.orgId;
   const listo = perfil !== null && perfil.activo !== false;
 
-  const recargar = useCallback(async () => {
+  useEffect(() => {
     const user = auth.currentUser;
-    if (!user || !rol) return;
+    if (!listo || !user || !rol) return;
+
+    const esAdmin = rol === 'admin';
+    if (esAdmin && !orgId) {
+      setSolicitudes([]);
+      setCargando(false);
+      onError('Tu cuenta no tiene una empresa asignada.');
+      return;
+    }
 
     setCargando(true);
-    try {
-      const esAdmin = rol === 'admin';
-      if (esAdmin && !orgId) {
-        setSolicitudes([]);
-        onError('Tu cuenta no tiene una empresa asignada.');
-        return;
-      }
-      // El admin ve las de su empresa; el usuario, solo las suyas
-      setSolicitudes(
-        esAdmin && orgId ? await obtenerSolicitudesDeEmpresa(orgId) : await obtenerSolicitudesDeUsuario(user.uid),
-      );
-    } catch (error) {
-      console.error('Error al obtener datos:', error);
-      onError('No se pudieron cargar las solicitudes. Intenta de nuevo.');
-    } finally {
-      setCargando(false);
-    }
-  }, [rol, orgId, onError]);
-
-  useEffect(() => {
-    if (listo) recargar();
-  }, [listo, recargar]);
+    // Al salir del panel (o si cambia el perfil) se deja de escuchar
+    return escucharSolicitudes(
+      esAdmin && orgId ? { empresa: orgId } : { usuario: user.uid },
+      (lista) => {
+        setSolicitudes(lista);
+        setCargando(false);
+      },
+      (error) => {
+        console.error('Error al obtener datos:', error);
+        onError('No se pudieron cargar las solicitudes. Intenta de nuevo.');
+        setCargando(false);
+      },
+    );
+  }, [listo, rol, orgId, onError]);
 
   const cambiarEstado = async (id: string, estado: EstadoSolicitud) => {
     try {
       await actualizarEstadoSolicitud(id, estado);
-      setSolicitudes((prev) => prev.map((s) => (s.id === id ? { ...s, estado } : s)));
     } catch (error) {
       console.error('Error actualizando estado:', error);
       onError('No se pudo cambiar el estado de la solicitud.');
@@ -62,7 +61,6 @@ export function useSolicitudes(perfil: PerfilUsuario | null, onError: (mensaje: 
   const responder = async (id: string, respuesta: string): Promise<boolean> => {
     try {
       await guardarRespuestaAdmin(id, respuesta);
-      setSolicitudes((prev) => prev.map((s) => (s.id === id ? { ...s, respuestaAdmin: respuesta } : s)));
       return true;
     } catch (error) {
       console.error('Error al responder:', error);
@@ -74,7 +72,6 @@ export function useSolicitudes(perfil: PerfilUsuario | null, onError: (mensaje: 
   const eliminar = async (id: string): Promise<boolean> => {
     try {
       await borrarSolicitud(id);
-      setSolicitudes((prev) => prev.filter((s) => s.id !== id));
       return true;
     } catch (error) {
       console.error('Error eliminando documento:', error);
@@ -95,7 +92,6 @@ export function useSolicitudes(perfil: PerfilUsuario | null, onError: (mensaje: 
         }
         await crearSolicitud(datos, orgId, perfil?.nombre ?? '');
       }
-      await recargar();
       return true;
     } catch (error) {
       console.error('Error de escritura:', error);
