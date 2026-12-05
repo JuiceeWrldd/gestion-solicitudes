@@ -79,8 +79,12 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid))
         && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.orgId == orgId;
 
-      // una empresa ya creada no se modifica ni se borra desde la app
-      allow update, delete: if false;
+      // el admin solo puede cambiarle el nombre a su empresa; nadie la borra desde la app
+      allow update: if esAdmin()
+        && miOrg() == orgId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre'])
+        && textoEntre(request.resource.data.nombre, 2, 80);
+      allow delete: if false;
     }
 
     match /usuarios/{uid} {

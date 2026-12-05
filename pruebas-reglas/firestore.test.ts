@@ -338,8 +338,27 @@ describe('organizaciones y registro', () => {
     );
   });
 
-  it('una empresa ya creada no se modifica ni se borra', async () => {
-    await assertFails(updateDoc(doc(como('admin1'), 'organizaciones/org1'), { nombre: 'Otro nombre' }));
+  it('el admin le cambia el nombre a su empresa', async () => {
+    await assertSucceeds(updateDoc(doc(como('admin1'), 'organizaciones/org1'), { nombre: 'Empresa Uno S.A.S' }));
+  });
+
+  it('el nombre nuevo tiene que ser válido, y no se puede tocar nada más', async () => {
+    const db = como('admin1');
+    await assertFails(updateDoc(doc(db, 'organizaciones/org1'), { nombre: 'E' }));
+    await assertFails(updateDoc(doc(db, 'organizaciones/org1'), { nombre: 'x'.repeat(81) }));
+    await assertFails(updateDoc(doc(db, 'organizaciones/org1'), { nombre: 42 }));
+    await assertFails(updateDoc(doc(db, 'organizaciones/org1'), { adminId: 'ana' }));
+    await assertFails(updateDoc(doc(db, 'organizaciones/org1'), { nombre: 'Empresa Nueva', adminId: 'ana' }));
+  });
+
+  it('ni un usuario, ni el admin de otra empresa, ni un admin sin verificar cambian el nombre', async () => {
+    const cambio = { nombre: 'Nombre ajeno' };
+    await assertFails(updateDoc(doc(como('ana'), 'organizaciones/org1'), cambio));
+    await assertFails(updateDoc(doc(como('admin2'), 'organizaciones/org1'), cambio));
+    await assertFails(updateDoc(doc(como('admin1SinVerificar'), 'organizaciones/org1'), cambio));
+  });
+
+  it('nadie borra una empresa', async () => {
     await assertFails(deleteDoc(doc(como('admin1'), 'organizaciones/org1')));
   });
 });

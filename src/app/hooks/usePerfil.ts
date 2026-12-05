@@ -43,5 +43,5 @@ export function usePerfil() {
     cargar();
   }, [cargar]);
 
-  return { perfil, setPerfil, organizacion, sinPerfil, cargando, error, reintentar: cargar };
+  return { perfil, setPerfil, organizacion, setOrganizacion, sinPerfil, cargando, error, reintentar: cargar };
 }

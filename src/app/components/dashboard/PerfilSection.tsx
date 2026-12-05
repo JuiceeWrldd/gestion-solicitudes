@@ -1,14 +1,16 @@
 import { TrendingUp } from 'lucide-react';
 import { auth } from '../../config/firebase';
 import { CambiarClavePerfil } from './CambiarClavePerfil';
+import { NombreEmpresaForm } from './NombreEmpresaForm';
 import type { Organizacion, PerfilUsuario } from '../../types';
 
 interface PerfilSectionProps {
   perfil: PerfilUsuario | null;
   organizacion: Organizacion | null;
+  onEmpresaRenombrada: (nombre: string) => void;
 }
 
-export function PerfilSection({ perfil, organizacion }: PerfilSectionProps) {
+export function PerfilSection({ perfil, organizacion, onEmpresaRenombrada }: PerfilSectionProps) {
   const user = auth.currentUser;
   const esAdmin = perfil?.rol === 'admin';
 
@@ -47,6 +49,10 @@ export function PerfilSection({ perfil, organizacion }: PerfilSectionProps) {
           ))}
         </div>
       </div>
+
+      {esAdmin && perfil?.orgId && organizacion && (
+        <NombreEmpresaForm orgId={perfil.orgId} nombreActual={organizacion.nombre} onCambiado={onEmpresaRenombrada} />
+      )}
 
       <CambiarClavePerfil />
     </div>
