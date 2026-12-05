@@ -1,4 +1,4 @@
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import type { Organizacion, PerfilUsuario } from '../types';
 
@@ -11,3 +11,7 @@ export async function obtenerOrganizacion(orgId: string): Promise<Organizacion |
   const snap = await getDoc(doc(db, 'organizaciones', orgId));
   return snap.exists() ? (snap.data() as Organizacion) : null;
 }
+
+// Solo el admin de la empresa puede cambiarle el nombre (lo comprueban las reglas)
+export const cambiarNombreEmpresa = (orgId: string, nombre: string) =>
+  updateDoc(doc(db, 'organizaciones', orgId), { nombre });

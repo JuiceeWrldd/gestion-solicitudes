@@ -37,6 +37,7 @@ export function DashboardScreen({ onNavigateToLogin }: DashboardScreenProps) {
     perfil,
     setPerfil,
     organizacion,
+    setOrganizacion,
     sinPerfil,
     cargando: cargandoPerfil,
     error: errorPerfil,
@@ -196,7 +197,13 @@ export function DashboardScreen({ onNavigateToLogin }: DashboardScreenProps) {
       esAdmin && perfil?.orgId && auth.currentUser ? (
         <IntegrantesScreen orgId={perfil.orgId} adminUid={auth.currentUser.uid} />
       ) : null,
-    perfil: <PerfilSection perfil={perfil} organizacion={organizacion} />,
+    perfil: (
+      <PerfilSection
+        perfil={perfil}
+        organizacion={organizacion}
+        onEmpresaRenombrada={(nombre) => setOrganizacion((o) => (o ? { ...o, nombre } : o))}
+      />
+    ),
   };
 
   return (
