@@ -154,4 +154,14 @@ for (const [i, [uid, titulo, tipo, prioridad, estado, fecha, descripcion, respue
   });
 }
 
+// Una conversación en la solicitud de la impresora (demo-1, de Carlos)
+const COMENTARIOS = [
+  ['laura', '¿Ya probaste con el tóner de repuesto que hay en el almacén?', hace(0, 2)],
+  ['carlos', 'Sí, pero ese es de otro modelo. Necesitamos el HP 58A.', hace(0, 1)],
+];
+for (const [i, [uid, texto, fecha]] of COMENTARIOS.entries()) {
+  const autor = PERSONAS.find((p) => p.uid === uid);
+  await guardar(`solicitudes/demo-1/comentarios/c${i + 1}`, { texto, autorId: uid, autorNombre: autor.nombre, fecha });
+}
+
 console.log('Datos de ejemplo listos. Entra con admin@demo.test / demo1234 (o carlos@, ana@ o sofia@demo.test).');

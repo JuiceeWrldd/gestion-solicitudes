@@ -33,6 +33,7 @@ Las capturas son del modo demo, con datos de ejemplo (ver [Probar sin cuenta](#p
 - Exportar a Excel (CSV) las solicitudes que se están viendo, con los filtros aplicados.
 - Cada sección del panel tiene su propia dirección (por ejemplo `#/solicitudes`): al recargar se queda donde estabas y los botones Atrás y Adelante del navegador funcionan.
 - Rol de **administrador**: ver las solicitudes de su empresa, aprobarlas o rechazarlas, y responder a ellas.
+- Comentarios en cada solicitud: quien la hizo y el administrador pueden conversar sobre ella (también en tiempo real).
 - El administrador también agrega integrantes a su empresa (con una contraseña temporal que cada persona cambia en su primer ingreso), define en qué oficina está cada uno y puede desactivarlos.
 - Cada empresa ve solo sus propios datos.
 - Modo oscuro: sigue la preferencia del sistema y se puede cambiar desde el menú (la elección se recuerda).
@@ -144,6 +145,7 @@ docs/capturas/        # Imágenes de este README
 - **organizaciones/{orgId}**: la empresa (`nombre`, `adminId`, `fechaCreacion`). Se crea al registrarse el administrador.
 - **usuarios/{uid}**: perfil del usuario, con `rol` (`usuario` | `admin`), `orgId` (su empresa), `departamento`, `activo` y `debeCambiarClave`.
 - **solicitudes/{id}**: solicitudes creadas por los usuarios, con su `orgId`, su estado y la respuesta del administrador.
+- **solicitudes/{id}/comentarios/{id}**: la conversación de cada solicitud (`texto`, `autorId`, `autorNombre`, `fecha`). Se borran junto con la solicitud.
 
 Las reglas de seguridad están en `firestore.rules`.
 

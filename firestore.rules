@@ -64,6 +64,13 @@ service cloud.firestore {
         && prioridadValida(d.prioridad);
     }
 
+    // el dueño de la solicitud o el admin de su empresa; una cuenta desactivada no ve nada
+    function puedeVerSolicitud(s) {
+      return tienePerfil()
+        && (s.usuarioId == request.auth.uid
+            || (esAdmin() && s.get('orgId', null) == miOrg()));
+    }
+
     // cada uno lee solo su empresa
     match /organizaciones/{orgId} {
       allow read: if estaAutenticado() && miOrg() == orgId;
@@ -136,9 +143,7 @@ service cloud.firestore {
 
     match /solicitudes/{id} {
       // cada uno ve las suyas; el admin ve las de su empresa. Una cuenta desactivada no ve ni toca nada
-      allow read: if tienePerfil()
-        && (resource.data.usuarioId == request.auth.uid
-            || (esAdmin() && resource.data.get('orgId', null) == miOrg()));
+      allow read: if puedeVerSolicitud(resource.data);
 
       // al crear, tiene que ser suya, de su empresa, empezar "En revisión" y no traer campos de más;
       // el nombre y el correo del autor son los de su perfil y su cuenta
@@ -170,6 +175,31 @@ service cloud.firestore {
       allow delete: if tienePerfil()
         && resource.data.usuarioId == request.auth.uid
         && resource.data.estado == 'En revisión';
+
+      // Comentarios: el dueño y el admin de su empresa conversan sobre la solicitud. No se editan, y solo
+      // se borran junto con la solicitud (cuando el dueño la elimina, mientras sigue en revisión)
+      match /comentarios/{comentarioId} {
+        function solicitud() {
+          return get(/databases/$(database)/documents/solicitudes/$(id)).data;
+        }
+
+        allow read: if puedeVerSolicitud(solicitud());
+
+        allow create: if puedeVerSolicitud(solicitud())
+          && request.resource.data.keys().hasOnly(['texto', 'autorId', 'autorNombre', 'fecha'])
+          && request.resource.data.autorId == request.auth.uid
+          && request.resource.data.autorNombre == get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.nombre
+          && request.resource.data.fecha == request.time
+          && textoEntre(request.resource.data.texto, 1, 1000);
+
+        allow update: if false;
+
+        // existsAfter: la solicitud tiene que desaparecer en el mismo lote, así nadie borra un comentario suelto
+        allow delete: if tienePerfil()
+          && solicitud().usuarioId == request.auth.uid
+          && solicitud().estado == 'En revisión'
+          && !existsAfter(/databases/$(database)/documents/solicitudes/$(id));
+      }
     }
   }
 }

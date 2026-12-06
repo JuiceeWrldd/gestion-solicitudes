@@ -10,6 +10,12 @@ vi.mock('../app/utils/csv', async (original) => ({
   descargarCsv: vi.fn(),
 }));
 
+// Los comentarios tienen sus propias pruebas; aquí solo se evita que hablen con Firestore
+vi.mock('../app/services/comentarios', () => ({
+  escucharComentarios: vi.fn(() => () => {}),
+  crearComentario: vi.fn(),
+}));
+
 const solicitud = (extra: Partial<Solicitud>): Solicitud => ({
   id: 'abcdefgh12345',
   titulo: 'Solicitud',
@@ -43,6 +49,7 @@ const mostrar = (extra: { solicitudes?: Solicitud[]; cargando?: boolean; esAdmin
       solicitudes={extra.solicitudes ?? lista}
       cargando={extra.cargando ?? false}
       esAdmin={extra.esAdmin ?? false}
+      miNombre="Ana Gómez"
       onCambiarEstado={vi.fn()}
       onResponder={vi.fn().mockResolvedValue(true)}
       onEditar={vi.fn()}
@@ -224,6 +231,7 @@ describe('SolicitudesTabla: aprobar y rechazar', () => {
         solicitudes={lista}
         cargando={false}
         esAdmin
+        miNombre="Admin"
         onCambiarEstado={onCambiarEstado}
         onResponder={vi.fn().mockResolvedValue(true)}
         onEditar={vi.fn()}

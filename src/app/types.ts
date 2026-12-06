@@ -41,3 +41,13 @@ export interface Solicitud {
   prioridad: Prioridad;
   respuestaAdmin: string | null;
 }
+
+// Comentario de una solicitud: solicitudes/{id}/comentarios/{comentarioId}
+export interface Comentario {
+  id: string;
+  texto: string;
+  autorId: string;
+  autorNombre: string;
+  fecha: string; // ya formateada, como en Solicitud
+  hora: string;
+}

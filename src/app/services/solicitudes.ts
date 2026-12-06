@@ -1,18 +1,20 @@
 import {
   addDoc,
   collection,
-  deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   query,
   serverTimestamp,
   updateDoc,
   where,
+  writeBatch,
   type DocumentData,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import { ESTADOS } from '../config/solicitudes';
+import { fechaYHora } from '../utils/fechas';
 import type { EstadoSolicitud, Prioridad, Solicitud } from '../types';
 
 // Un estado que la app no conoce (o que falta) se muestra como "En revisión"
@@ -41,14 +43,12 @@ export function aSolicitudes(docs: QueryDocumentSnapshot<DocumentData>[]): Solic
 
   return ordenados.map((d) => {
     const data = leer(d);
-    const fecha = data.fecha?.toDate();
     return {
       id: d.id,
       titulo: data.titulo || 'Sin título',
       tipo: data.tipo || 'Sin tipo',
       estado: aEstado(data.estado),
-      fecha: fecha ? fecha.toLocaleDateString('es-CO') : 'Reciente',
-      hora: fecha ? fecha.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : '',
+      ...fechaYHora(data.fecha?.toDate()),
       autorNombre: data.autorNombre || 'Usuario',
       autorEmail: data.autorEmail || '',
       descripcion: data.descripcion || 'Sin descripción detallada.',
@@ -100,4 +100,11 @@ export const actualizarEstadoSolicitud = (id: string, estado: EstadoSolicitud) =
 export const guardarRespuestaAdmin = (id: string, respuesta: string) =>
   updateDoc(doc(db, 'solicitudes', id), { respuestaAdmin: respuesta });
 
-export const borrarSolicitud = (id: string) => deleteDoc(doc(db, 'solicitudes', id));
+// Se borran también sus comentarios, en el mismo lote, para que no queden sueltos en la base de datos
+export async function borrarSolicitud(id: string) {
+  const comentarios = await getDocs(collection(db, 'solicitudes', id, 'comentarios'));
+  const lote = writeBatch(db);
+  comentarios.forEach((c) => lote.delete(c.ref));
+  lote.delete(doc(db, 'solicitudes', id));
+  await lote.commit();
+}

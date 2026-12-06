@@ -3,6 +3,12 @@ import { describe, it, expect, vi } from 'vitest';
 import { SolicitudDetalle } from '../app/components/dashboard/SolicitudDetalle';
 import type { Solicitud } from '../app/types';
 
+// Los comentarios tienen sus propias pruebas; aquí solo se evita que hablen con Firestore
+vi.mock('../app/services/comentarios', () => ({
+  escucharComentarios: vi.fn(() => () => {}),
+  crearComentario: vi.fn(),
+}));
+
 const solicitud = (extra: Partial<Solicitud> = {}): Solicitud => ({
   id: 'sol-1',
   titulo: 'Impresora sin tinta',
@@ -23,6 +29,7 @@ const mostrar = (req: Solicitud, esAdmin = false, onResponder = vi.fn().mockReso
     <SolicitudDetalle
       solicitud={req}
       esAdmin={esAdmin}
+      miNombre="Ana Gómez"
       onResponder={onResponder}
       onEditar={vi.fn()}
       onEliminar={vi.fn()}

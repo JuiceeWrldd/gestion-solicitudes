@@ -187,6 +187,7 @@ export function DashboardScreen({ onNavigateToLogin }: DashboardScreenProps) {
         solicitudes={solicitudes}
         cargando={cargando}
         esAdmin={esAdmin}
+        miNombre={perfil?.nombre ?? ''}
         onCambiarEstado={cambiarEstado}
         onResponder={responder}
         onEditar={iniciarEdicion}

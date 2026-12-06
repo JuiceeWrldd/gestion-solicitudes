@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { MessageSquare, Pencil, Trash2 } from 'lucide-react';
+import { MessageSquare, MessagesSquare, Pencil, Trash2 } from 'lucide-react';
 import { LIMITES } from '../../config/limites';
 import { clasePrioridad } from '../../config/solicitudes';
 import { limpiarTexto } from '../../utils/texto';
 import type { Solicitud } from '../../types';
+import { Comentarios } from './Comentarios';
 
 interface SolicitudDetalleProps {
   solicitud: Solicitud;
   esAdmin: boolean;
+  miNombre: string; // nombre de quien está viendo, para firmar sus comentarios
   onResponder: (id: string, respuesta: string) => Promise<boolean>;
   onEditar: (solicitud: Solicitud) => void;
   onEliminar: (id: string) => void;
@@ -19,6 +21,7 @@ const subtitulo = 'text-gray-400 text-[11px] font-bold uppercase tracking-wider'
 export function SolicitudDetalle({
   solicitud: req,
   esAdmin,
+  miNombre,
   onResponder,
   onEditar,
   onEliminar,
@@ -67,6 +70,13 @@ export function SolicitudDetalle({
             ) : (
               <p className="text-gray-400 text-sm italic">Todavía no hay respuesta.</p>
             )}
+          </div>
+
+          <div className="mt-6 pt-5 border-t border-gray-100">
+            <h4 className={`${subtitulo} mb-3`}>
+              <MessagesSquare size={12} className="inline mr-1 -mt-0.5" /> Comentarios
+            </h4>
+            <Comentarios solicitudId={req.id} miNombre={miNombre} />
           </div>
 
           {!esAdmin && req.estado === 'En revisión' && (

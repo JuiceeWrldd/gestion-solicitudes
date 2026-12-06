@@ -11,6 +11,7 @@ interface SolicitudesTablaProps {
   solicitudes: Solicitud[];
   cargando: boolean;
   esAdmin: boolean;
+  miNombre: string;
   onCambiarEstado: (id: string, estado: EstadoSolicitud) => void;
   onResponder: (id: string, respuesta: string) => Promise<boolean>;
   onEditar: (solicitud: Solicitud) => void;
@@ -21,6 +22,7 @@ export function SolicitudesTabla({
   solicitudes,
   cargando,
   esAdmin,
+  miNombre,
   onCambiarEstado,
   onResponder,
   onEditar,
@@ -189,6 +191,7 @@ export function SolicitudesTabla({
                     <SolicitudDetalle
                       solicitud={req}
                       esAdmin={esAdmin}
+                      miNombre={miNombre}
                       onResponder={onResponder}
                       onEditar={onEditar}
                       onEliminar={eliminar}

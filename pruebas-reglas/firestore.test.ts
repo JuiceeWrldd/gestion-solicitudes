@@ -66,6 +66,18 @@ const solicitud = (extra: DocumentData = {}) => ({
   ...extra,
 });
 
+const comentarioDe = (autorId: string, autorNombre: string, extra: DocumentData = {}) => ({
+  texto: '¿Ya revisaron el cartucho?',
+  autorId,
+  autorNombre,
+  fecha: new Date(),
+  ...extra,
+});
+
+// Lo que manda la app al comentar
+const nuevoComentario = (autorId: string, autorNombre: string, extra: DocumentData = {}) =>
+  comentarioDe(autorId, autorNombre, { fecha: serverTimestamp(), ...extra });
+
 // Lo que manda la app al crear una solicitud
 const nuevaSolicitud = (extra: DocumentData = {}) => ({ ...solicitud(), fecha: serverTimestamp(), ...extra });
 
@@ -98,6 +110,8 @@ beforeEach(async () => {
       doc(db, 'solicitudes/de-beto'),
       solicitud({ usuarioId: 'beto', autorNombre: 'Beto Ruiz', autorEmail: 'beto@uno.com' }),
     );
+    await setDoc(doc(db, 'solicitudes/de-ana/comentarios/c1'), comentarioDe('admin1', 'Admin Uno'));
+    await setDoc(doc(db, 'solicitudes/aprobada/comentarios/c2'), comentarioDe('ana', 'Ana Gómez'));
   });
 });
 
@@ -231,6 +245,61 @@ describe('solicitudes: el admin decide y responde', () => {
   it('un usuario normal o un admin sin verificar no deciden', async () => {
     await assertFails(updateDoc(doc(como('ana'), 'solicitudes/de-beto'), { estado: 'Aprobada' }));
     await assertFails(updateDoc(doc(como('admin1SinVerificar'), 'solicitudes/de-ana'), { estado: 'Aprobada' }));
+  });
+});
+
+describe('comentarios', () => {
+  const comentariosDe = (uid: Parameters<typeof como>[0], id: string) =>
+    collection(como(uid), 'solicitudes', id, 'comentarios');
+
+  it('el dueño y el admin de su empresa leen los comentarios; otros no', async () => {
+    await assertSucceeds(getDocs(comentariosDe('ana', 'de-ana')));
+    await assertSucceeds(getDocs(comentariosDe('admin1', 'de-ana')));
+    await assertFails(getDocs(comentariosDe('admin2', 'de-ana')));
+    await assertFails(getDocs(comentariosDe('ana', 'de-beto')));
+    await assertFails(getDocs(comentariosDe('beto', 'de-beto')));
+  });
+
+  it('el dueño y el admin comentan, también en una ya decidida', async () => {
+    await assertSucceeds(addDoc(comentariosDe('ana', 'de-ana'), nuevoComentario('ana', 'Ana Gómez')));
+    await assertSucceeds(addDoc(comentariosDe('admin1', 'de-ana'), nuevoComentario('admin1', 'Admin Uno')));
+    await assertSucceeds(addDoc(comentariosDe('ana', 'aprobada'), nuevoComentario('ana', 'Ana Gómez')));
+  });
+
+  it('nadie más comenta: ni otra persona de la empresa, ni otra empresa, ni una cuenta desactivada', async () => {
+    await assertFails(addDoc(comentariosDe('ana', 'de-beto'), nuevoComentario('ana', 'Ana Gómez')));
+    await assertFails(addDoc(comentariosDe('admin2', 'de-ana'), nuevoComentario('admin2', 'Admin Dos')));
+    await assertFails(addDoc(comentariosDe('beto', 'de-beto'), nuevoComentario('beto', 'Beto Ruiz')));
+    await assertFails(addDoc(comentariosDe('admin1SinVerificar', 'de-ana'), nuevoComentario('admin1', 'Admin Uno')));
+  });
+
+  it('el autor es el de su cuenta y su perfil, con la hora del servidor', async () => {
+    const enDeAna = comentariosDe('ana', 'de-ana');
+    await assertFails(addDoc(enDeAna, nuevoComentario('admin1', 'Ana Gómez')));
+    await assertFails(addDoc(enDeAna, nuevoComentario('ana', 'Admin Uno')));
+    await assertFails(addDoc(enDeAna, nuevoComentario('ana', 'Ana Gómez', { fecha: new Date(2020, 0, 1) })));
+  });
+
+  it('el texto no puede estar vacío ni ser enorme, y no se cuelan campos de más', async () => {
+    const enDeAna = comentariosDe('ana', 'de-ana');
+    await assertFails(addDoc(enDeAna, nuevoComentario('ana', 'Ana Gómez', { texto: '' })));
+    await assertFails(addDoc(enDeAna, nuevoComentario('ana', 'Ana Gómez', { texto: 'x'.repeat(1001) })));
+    await assertFails(addDoc(enDeAna, nuevoComentario('ana', 'Ana Gómez', { esAdmin: true })));
+  });
+
+  it('no se editan, y solo se borran junto con la solicitud', async () => {
+    await assertFails(updateDoc(doc(como('admin1'), 'solicitudes/de-ana/comentarios/c1'), { texto: 'Otro' }));
+    await assertFails(deleteDoc(doc(como('admin1'), 'solicitudes/de-ana/comentarios/c1')));
+    await assertFails(deleteDoc(doc(como('ana'), 'solicitudes/aprobada/comentarios/c2')));
+    // el dueño tampoco borra un comentario suelto (por ejemplo, el del admin) dejando la solicitud
+    await assertFails(deleteDoc(doc(como('ana'), 'solicitudes/de-ana/comentarios/c1')));
+
+    // como lo hace la app: la solicitud y sus comentarios en un mismo lote
+    const db = como('ana');
+    const lote = writeBatch(db);
+    lote.delete(doc(db, 'solicitudes/de-ana/comentarios/c1'));
+    lote.delete(doc(db, 'solicitudes/de-ana'));
+    await assertSucceeds(lote.commit());
   });
 });
 
