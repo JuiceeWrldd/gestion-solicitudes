@@ -2,6 +2,7 @@
   "name": "gestion-solicitudes",
   "private": true,
   "version": "0.0.1",
+  "license": "UNLICENSED",
   "type": "module",
   "homepage": "https://juiceewrldd.github.io/gestion-solicitudes/",
   "scripts": {

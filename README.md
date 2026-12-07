@@ -152,3 +152,7 @@ Las reglas de seguridad están en `firestore.rules`.
 ## Autor
 
 JuiceeWrldd — Proyecto final SENA.
+
+## Licencia
+
+Todos los derechos reservados. No se permite copiar, modificar ni distribuir este proyecto sin autorización. Consulta [LICENSE](LICENSE).
