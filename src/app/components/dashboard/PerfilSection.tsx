@@ -2,15 +2,17 @@ import { TrendingUp } from 'lucide-react';
 import { auth } from '../../config/firebase';
 import { CambiarClavePerfil } from './CambiarClavePerfil';
 import { NombreEmpresaForm } from './NombreEmpresaForm';
+import { OficinasForm } from './OficinasForm';
+import { oficinasDe } from '../../config/departamentos';
 import type { Organizacion, PerfilUsuario } from '../../types';
 
 interface PerfilSectionProps {
   perfil: PerfilUsuario | null;
   organizacion: Organizacion | null;
-  onEmpresaRenombrada: (nombre: string) => void;
+  onEmpresaCambiada: (cambios: Partial<Organizacion>) => void; // nombre u oficinas que acaba de guardar el admin
 }
 
-export function PerfilSection({ perfil, organizacion, onEmpresaRenombrada }: PerfilSectionProps) {
+export function PerfilSection({ perfil, organizacion, onEmpresaCambiada }: PerfilSectionProps) {
   const user = auth.currentUser;
   const esAdmin = perfil?.rol === 'admin';
 
@@ -51,7 +53,18 @@ export function PerfilSection({ perfil, organizacion, onEmpresaRenombrada }: Per
       </div>
 
       {esAdmin && perfil?.orgId && organizacion && (
-        <NombreEmpresaForm orgId={perfil.orgId} nombreActual={organizacion.nombre} onCambiado={onEmpresaRenombrada} />
+        <>
+          <NombreEmpresaForm
+            orgId={perfil.orgId}
+            nombreActual={organizacion.nombre}
+            onCambiado={(nombre) => onEmpresaCambiada({ nombre })}
+          />
+          <OficinasForm
+            orgId={perfil.orgId}
+            oficinasActuales={oficinasDe(organizacion)}
+            onCambiadas={(oficinas) => onEmpresaCambiada({ oficinas })}
+          />
+        </>
       )}
 
       <CambiarClavePerfil />

@@ -101,9 +101,11 @@ const SOLICITUDES = [
 const valor = (v) =>
   v instanceof Date
     ? { timestampValue: v.toISOString() }
-    : typeof v === 'boolean'
-      ? { booleanValue: v }
-      : { stringValue: v };
+    : Array.isArray(v)
+      ? { arrayValue: { values: v.map(valor) } }
+      : typeof v === 'boolean'
+        ? { booleanValue: v }
+        : { stringValue: v };
 const campos = (obj) => ({ fields: Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, valor(v)])) });
 
 async function pedir(url, metodo, cuerpo) {
@@ -122,7 +124,13 @@ for (const p of PERSONAS) {
   });
 }
 
-await guardar(`organizaciones/${ORG}`, { nombre: 'Distribuidora Andina', adminId: 'laura', fechaCreacion: hace(30) });
+// La empresa tiene sus propias oficinas (el admin las cambia desde Perfil)
+await guardar(`organizaciones/${ORG}`, {
+  nombre: 'Distribuidora Andina',
+  adminId: 'laura',
+  fechaCreacion: hace(30),
+  oficinas: ['Dirección General', 'Logística', 'Recursos Humanos', 'Operaciones', 'Bodega Norte'],
+});
 
 for (const p of PERSONAS) {
   await guardar(`usuarios/${p.uid}`, {

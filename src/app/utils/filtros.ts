@@ -1,3 +1,4 @@
+import { normalizar } from './texto';
 import type { EstadoSolicitud, Prioridad, Solicitud } from '../types';
 
 export interface Filtros {
@@ -8,9 +9,6 @@ export interface Filtros {
 }
 
 export const SIN_FILTROS: Filtros = { texto: '', estado: '', prioridad: '', tipo: '' };
-
-// Sin tildes ni mayúsculas, para que "logistica" encuentre "Logística"
-const normalizar = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export const hayFiltros = (f: Filtros) =>
   f.texto.trim() !== '' || f.estado !== '' || f.prioridad !== '' || f.tipo !== '';

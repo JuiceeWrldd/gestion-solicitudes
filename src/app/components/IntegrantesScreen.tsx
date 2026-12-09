@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Copy, UserPlus } from 'lucide-react';
-import { DEPARTAMENTOS } from '../config/departamentos';
 import { LIMITES } from '../config/limites';
 import { useIntegrantes } from '../hooks/useIntegrantes';
 import { limpiarTexto } from '../utils/texto';
@@ -10,6 +9,7 @@ import { AvisoError, ErrorCampo, claseCampo } from './Formulario';
 interface IntegrantesScreenProps {
   orgId: string;
   adminUid: string;
+  oficinas: string[]; // las de su empresa (ver oficinasDe)
 }
 
 interface ClaveGenerada {
@@ -20,7 +20,7 @@ interface ClaveGenerada {
 
 const FORM_VACIO = { nombre: '', email: '', departamento: '' };
 
-export function IntegrantesScreen({ orgId, adminUid }: IntegrantesScreenProps) {
+export function IntegrantesScreen({ orgId, adminUid, oficinas }: IntegrantesScreenProps) {
   const { integrantes, cargando, error, setError, crear, moverDeOficina, activar } = useIntegrantes(orgId);
 
   const [form, setForm] = useState(FORM_VACIO);
@@ -156,7 +156,7 @@ export function IntegrantesScreen({ orgId, adminUid }: IntegrantesScreenProps) {
               <option value="" disabled>
                 Seleccionar...
               </option>
-              {DEPARTAMENTOS.map((d) => (
+              {oficinas.map((d) => (
                 <option key={d} value={d}>
                   {d}
                 </option>
@@ -211,8 +211,9 @@ export function IntegrantesScreen({ orgId, adminUid }: IntegrantesScreenProps) {
                   aria-label={`Oficina de ${i.nombre}`}
                   className="md:w-56 rounded-lg border border-gray-200 bg-superficie px-3 py-2 text-sm outline-none focus:border-indigo-600"
                 >
-                  {!DEPARTAMENTOS.includes(i.departamento) && <option value={i.departamento}>{i.departamento}</option>}
-                  {DEPARTAMENTOS.map((d) => (
+                  {/* si su oficina ya no está en la lista, se sigue viendo hasta que lo muevan */}
+                  {!oficinas.includes(i.departamento) && <option value={i.departamento}>{i.departamento}</option>}
+                  {oficinas.map((d) => (
                     <option key={d} value={d}>
                       {d}
                     </option>

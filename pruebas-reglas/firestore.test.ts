@@ -431,3 +431,71 @@ describe('organizaciones y registro', () => {
     await assertFails(deleteDoc(doc(como('admin1'), 'organizaciones/org1')));
   });
 });
+
+describe('oficinas propias de la empresa', () => {
+  const oficinas = (db: ReturnType<typeof como>, lista: unknown) =>
+    updateDoc(doc(db, 'organizaciones/org1'), { oficinas: lista });
+
+  // org1 define sus oficinas; Ana sigue en "Operaciones", que no está en la lista
+  const conOficinasPropias = () =>
+    env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), 'organizaciones/org1'), { oficinas: ['Bodega Norte', 'Logística'] }),
+    );
+
+  it('el admin guarda las oficinas de su empresa', async () => {
+    await assertSucceeds(oficinas(como('admin1'), ['Bodega Norte', 'Sede Cali']));
+  });
+
+  it('la lista no puede quedar vacía, pasar de 30 ni ser otra cosa', async () => {
+    const db = como('admin1');
+    await assertFails(oficinas(db, []));
+    await assertFails(
+      oficinas(
+        db,
+        Array.from({ length: 31 }, (_, i) => `Oficina ${i}`),
+      ),
+    );
+    await assertFails(oficinas(db, 'Bodega Norte'));
+  });
+
+  it('ni un usuario ni el admin de otra empresa cambian las oficinas', async () => {
+    await assertFails(oficinas(como('ana'), ['Bodega Norte']));
+    await assertFails(oficinas(como('admin2'), ['Bodega Norte']));
+  });
+
+  it('el admin agrega integrantes solo en una oficina de su empresa', async () => {
+    await conOficinasPropias();
+    const db = como('admin1');
+    const integrante = (departamento: string) =>
+      perfil('Carla Díaz', 'carla@uno.com', { departamento, debeCambiarClave: true });
+    await assertSucceeds(setDoc(doc(db, 'usuarios/carla'), integrante('Bodega Norte')));
+    await assertFails(setDoc(doc(db, 'usuarios/dani'), integrante('Operaciones')));
+  });
+
+  it('mueve a alguien solo a una oficina de su empresa', async () => {
+    await conOficinasPropias();
+    const db = como('admin1');
+    await assertSucceeds(updateDoc(doc(db, 'usuarios/ana'), { departamento: 'Bodega Norte' }));
+    await assertFails(updateDoc(doc(db, 'usuarios/beto'), { departamento: 'Comunicaciones' }));
+  });
+
+  it('quien quedó en una oficina quitada puede seguir ahí, y el admin lo activa o desactiva igual', async () => {
+    await conOficinasPropias();
+    await assertSucceeds(updateDoc(doc(como('admin1'), 'usuarios/ana'), { activo: false }));
+  });
+
+  it('el registro de una empresa nueva usa las oficinas por defecto', async () => {
+    const db = como('nuevo');
+    const lote = writeBatch(db);
+    lote.set(doc(db, 'organizaciones/org-nueva'), {
+      nombre: 'Empresa Tres',
+      adminId: 'nuevo',
+      fechaCreacion: serverTimestamp(),
+    });
+    lote.set(
+      doc(db, 'usuarios/nuevo'),
+      perfil('Nuevo Admin', 'nuevo@tres.com', { rol: 'admin', orgId: 'org-nueva', departamento: 'Bodega Norte' }),
+    );
+    await assertFails(lote.commit());
+  });
+});

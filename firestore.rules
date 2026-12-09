@@ -49,11 +49,28 @@ service cloud.firestore {
         || (antes == 'En revisión' && despues in ['Aprobada', 'Rechazada']);
     }
 
-    function departamentoValido(d) {
-      return d in [
+    // oficinas por defecto (src/app/config/departamentos.ts): las usa el registro y la empresa que no tiene las suyas
+    function oficinasPorDefecto() {
+      return [
         'Tecnología e Innovación', 'Recursos Humanos', 'Finanzas y Contabilidad', 'Operaciones',
         'Jurídica y Cumplimiento', 'Comunicaciones', 'Logística', 'Atención al Cliente', 'Dirección General'
       ];
+    }
+
+    function departamentoValido(d) {
+      return d in oficinasPorDefecto();
+    }
+
+    // una oficina de la empresa del admin: las que él definió o, si no definió ninguna, las de por defecto
+    function oficinaDeMiEmpresa(d) {
+      return textoEntre(d, 1, 60)
+        && d in get(/databases/$(database)/documents/organizaciones/$(miOrg())).data.get('oficinas', oficinasPorDefecto());
+    }
+
+    // lista de oficinas que guarda el admin. Las reglas no pueden recorrer una lista, así que aquí se
+    // limita cuántas son; el largo de cada nombre lo valida la app (LIMITES.oficina)
+    function listaOficinasValida(lista) {
+      return lista is list && lista.size() >= 1 && lista.size() <= 30;
     }
 
     // lo que escribe el usuario en una solicitud
@@ -86,11 +103,12 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid))
         && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.orgId == orgId;
 
-      // el admin solo puede cambiarle el nombre a su empresa; nadie la borra desde la app
+      // el admin solo puede cambiarle el nombre y las oficinas a su empresa; nadie la borra desde la app
       allow update: if esAdmin()
         && miOrg() == orgId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre'])
-        && textoEntre(request.resource.data.nombre, 2, 80);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'oficinas'])
+        && textoEntre(request.resource.data.nombre, 2, 80)
+        && (!('oficinas' in request.resource.data) || listaOficinasValida(request.resource.data.oficinas));
       allow delete: if false;
     }
 
@@ -105,7 +123,6 @@ service cloud.firestore {
         && textoEntre(request.resource.data.nombre, 1, 80)
         && textoEntre(request.resource.data.email, 5, 254)
         && request.resource.data.email.matches('.+@.+\\..+')
-        && departamentoValido(request.resource.data.departamento)
         && request.resource.data.activo == true
         && request.resource.data.fechaRegistro is timestamp
         && (
@@ -113,6 +130,7 @@ service cloud.firestore {
           (esAdmin()
             && request.resource.data.rol == 'usuario'
             && request.resource.data.orgId == miOrg()
+            && oficinaDeMiEmpresa(request.resource.data.departamento)
             && request.resource.data.debeCambiarClave == true)
           // 2) registro: una persona crea su propio perfil de admin, de una empresa nueva que crea en el mismo lote
           || (estaAutenticado()
@@ -120,6 +138,7 @@ service cloud.firestore {
             && request.resource.data.email == request.auth.token.email
             && request.resource.data.rol == 'admin'
             && request.resource.data.debeCambiarClave == false
+            && departamentoValido(request.resource.data.departamento)
             && !exists(/databases/$(database)/documents/organizaciones/$(request.resource.data.orgId))
             && getAfter(/databases/$(database)/documents/organizaciones/$(request.resource.data.orgId)).data.adminId == uid)
         );
@@ -129,7 +148,9 @@ service cloud.firestore {
         if (esAdmin()
             && resource.data.get('orgId', null) == miOrg()
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['departamento', 'activo'])
-            && departamentoValido(request.resource.data.departamento)
+            // si cambia de oficina, tiene que ser una de su empresa (si no cambia, puede quedarse en una ya quitada)
+            && (request.resource.data.departamento == resource.data.departamento
+                || oficinaDeMiEmpresa(request.resource.data.departamento))
             && request.resource.data.get('activo', true) is bool
             && !(uid == request.auth.uid && request.resource.data.get('activo', true) == false))
         // cada uno puede quitar su propia marca de "cambiar clave", pero no tocar su rol, oficina ni empresa

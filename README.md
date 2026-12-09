@@ -28,7 +28,7 @@ Las capturas son del modo demo, con datos de ejemplo (ver [Probar sin cuenta](#p
 - Rol de **usuario**: crear, editar y eliminar sus propias solicitudes.
 - Inicio con el total de solicitudes y gráficas de cómo se reparten por estado y por categoría, con vista de tabla.
 - Búsqueda y filtros en la lista de solicitudes: por texto (sin importar mayúsculas ni tildes), estado, prioridad y categoría.
-- El administrador puede cambiar el nombre de su empresa desde Perfil.
+- El administrador puede cambiar el nombre de su empresa y definir sus propias oficinas desde Perfil (si no las define, se usa una lista por defecto).
 - Todo se actualiza en tiempo real: si el administrador aprueba o responde, o alguien crea una solicitud, se ve al instante en las otras pantallas, sin recargar.
 - Exportar a Excel (CSV) las solicitudes que se están viendo, con los filtros aplicados.
 - Cada sección del panel tiene su propia dirección (por ejemplo `#/solicitudes`): al recargar se queda donde estabas y los botones Atrás y Adelante del navegador funcionan.
@@ -142,7 +142,7 @@ docs/capturas/        # Imágenes de este README
 
 ## Modelo de datos (Firestore)
 
-- **organizaciones/{orgId}**: la empresa (`nombre`, `adminId`, `fechaCreacion`). Se crea al registrarse el administrador.
+- **organizaciones/{orgId}**: la empresa (`nombre`, `adminId`, `fechaCreacion` y, si las definió, `oficinas`). Se crea al registrarse el administrador.
 - **usuarios/{uid}**: perfil del usuario, con `rol` (`usuario` | `admin`), `orgId` (su empresa), `departamento`, `activo` y `debeCambiarClave`.
 - **solicitudes/{id}**: solicitudes creadas por los usuarios, con su `orgId`, su estado y la respuesta del administrador.
 - **solicitudes/{id}/comentarios/{id}**: la conversación de cada solicitud (`texto`, `autorId`, `autorNombre`, `fecha`). Se borran junto con la solicitud.

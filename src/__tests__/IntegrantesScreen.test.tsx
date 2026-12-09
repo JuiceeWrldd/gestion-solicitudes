@@ -1,9 +1,10 @@
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createUserWithEmailAndPassword, deleteUser, signOut, updateProfile } from 'firebase/auth';
 import { getDocs, setDoc, updateDoc, where } from 'firebase/firestore';
 import { FirebaseError } from 'firebase/app';
 import { IntegrantesScreen } from '../app/components/IntegrantesScreen';
+import { DEPARTAMENTOS } from '../app/config/departamentos';
 
 const authSecundario = vi.hoisted(() => ({ nombre: 'auth-secundario' }));
 
@@ -62,7 +63,7 @@ describe('IntegrantesScreen', () => {
     vi.mocked(deleteUser).mockResolvedValue(undefined);
     vi.mocked(setDoc).mockResolvedValue(undefined);
     vi.mocked(updateDoc).mockResolvedValue(undefined);
-    render(<IntegrantesScreen orgId="gestiosync" adminUid="admin1" />);
+    render(<IntegrantesScreen orgId="gestiosync" adminUid="admin1" oficinas={DEPARTAMENTOS} />);
   });
 
   describe('lista del equipo', () => {
@@ -84,9 +85,35 @@ describe('IntegrantesScreen', () => {
 
     it('avisa si no se pudo cargar la lista', async () => {
       vi.mocked(getDocs).mockRejectedValue(new Error('sin permisos'));
-      render(<IntegrantesScreen orgId="otra" adminUid="admin1" />);
+      render(<IntegrantesScreen orgId="otra" adminUid="admin1" oficinas={DEPARTAMENTOS} />);
 
       expect(await screen.findByText('No se pudieron cargar los integrantes.')).toBeInTheDocument();
+    });
+  });
+
+  describe('oficinas de la empresa', () => {
+    const opciones = (select: HTMLElement) =>
+      within(select)
+        .getAllByRole('option')
+        .map((o) => o.textContent);
+
+    it('ofrece solo las oficinas que definió la empresa', async () => {
+      cleanup(); // se cambia la pantalla del beforeEach (que usa las oficinas por defecto) por esta
+      render(<IntegrantesScreen orgId="otra" adminUid="admin1" oficinas={['Bodega Norte', 'Logística']} />);
+      await screen.findByText('Equipo (2)');
+
+      const formulario = screen.getByLabelText('Oficina');
+      expect(opciones(formulario)).toEqual(['Seleccionar...', 'Bodega Norte', 'Logística']);
+    });
+
+    it('quien está en una oficina que ya se quitó la sigue viendo como la suya', async () => {
+      cleanup();
+      render(<IntegrantesScreen orgId="otra" adminUid="admin1" oficinas={['Bodega Norte']} />);
+      await screen.findByText('Equipo (2)');
+
+      const selectDeAna = screen.getByLabelText('Oficina de Ana Gómez');
+      expect(selectDeAna).toHaveValue('Logística');
+      expect(opciones(selectDeAna)).toEqual(['Logística', 'Bodega Norte']);
     });
   });
 

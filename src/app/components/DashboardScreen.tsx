@@ -14,6 +14,7 @@ import { SolicitudForm } from './dashboard/SolicitudForm';
 import { SolicitudesTabla } from './dashboard/SolicitudesTabla';
 import { PerfilSection } from './dashboard/PerfilSection';
 import { IntegrantesScreen } from './IntegrantesScreen';
+import { oficinasDe } from '../config/departamentos';
 import { CambiarClaveScreen } from './CambiarClaveScreen';
 import { AvisoCuentaScreen } from './AvisoCuentaScreen';
 import { VerificarCorreoScreen } from './VerificarCorreoScreen';
@@ -196,13 +197,13 @@ export function DashboardScreen({ onNavigateToLogin }: DashboardScreenProps) {
     ),
     integrantes:
       esAdmin && perfil?.orgId && auth.currentUser ? (
-        <IntegrantesScreen orgId={perfil.orgId} adminUid={auth.currentUser.uid} />
+        <IntegrantesScreen orgId={perfil.orgId} adminUid={auth.currentUser.uid} oficinas={oficinasDe(organizacion)} />
       ) : null,
     perfil: (
       <PerfilSection
         perfil={perfil}
         organizacion={organizacion}
-        onEmpresaRenombrada={(nombre) => setOrganizacion((o) => (o ? { ...o, nombre } : o))}
+        onEmpresaCambiada={(cambios) => setOrganizacion((o) => (o ? { ...o, ...cambios } : o))}
       />
     ),
   };

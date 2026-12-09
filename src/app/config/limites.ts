@@ -6,7 +6,11 @@ export const LIMITES = {
   comentario: 1000,
   nombre: 80,
   empresa: 80,
+  oficina: 60,
   email: 254,
 } as const;
 
 export const MIN_DESCRIPCION = 20;
+
+// Cuántas oficinas puede tener una empresa (también en firestore.rules)
+export const MAX_OFICINAS = 30;

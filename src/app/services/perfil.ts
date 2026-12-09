@@ -15,3 +15,7 @@ export async function obtenerOrganizacion(orgId: string): Promise<Organizacion |
 // Solo el admin de la empresa puede cambiarle el nombre (lo comprueban las reglas)
 export const cambiarNombreEmpresa = (orgId: string, nombre: string) =>
   updateDoc(doc(db, 'organizaciones', orgId), { nombre });
+
+// Lo mismo con la lista de oficinas de la empresa
+export const cambiarOficinasEmpresa = (orgId: string, oficinas: string[]) =>
+  updateDoc(doc(db, 'organizaciones', orgId), { oficinas });

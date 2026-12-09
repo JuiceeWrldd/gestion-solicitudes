@@ -24,3 +24,6 @@ export function limpiarTexto(texto: string, multilinea = false): string {
   // en una sola línea los saltos y tabulaciones pasan a ser espacios
   return base.replace(CONTROLES, ' ').replace(/ {2,}/g, ' ').trim();
 }
+
+// Sin tildes ni mayúsculas, para que "logistica" encuentre "Logística"
+export const normalizar = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

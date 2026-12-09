@@ -24,6 +24,7 @@ export type Integrante = PerfilUsuario & { id: string };
 export interface Organizacion {
   nombre: string;
   adminId: string;
+  oficinas?: string[]; // las define el admin; si no hay, se usan las de por defecto (config/departamentos.ts)
   fechaCreacion?: unknown; // Timestamp de Firestore (las empresas creadas por registro lo traen)
 }
 
