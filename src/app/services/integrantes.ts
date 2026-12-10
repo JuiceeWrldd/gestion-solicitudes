@@ -2,7 +2,7 @@ import { collection, doc, getDocs, query, setDoc, updateDoc, where } from 'fireb
 import { createUserWithEmailAndPassword, deleteUser, signOut, updateProfile, type User } from 'firebase/auth';
 import { db, getAuthSecundario } from '../config/firebase';
 import { generarClave } from '../utils/clave';
-import type { Integrante, PerfilUsuario } from '../types';
+import type { Integrante, PerfilUsuario, Rol } from '../types';
 
 // La cuenta se creó, no se pudo guardar su perfil y tampoco se pudo borrar: el correo quedó ocupado
 export class CuentaSinPerfilError extends Error {}
@@ -66,3 +66,5 @@ export const cambiarDepartamento = (id: string, departamento: string) =>
   updateDoc(doc(db, 'usuarios', id), { departamento });
 
 export const cambiarActivo = (id: string, activo: boolean) => updateDoc(doc(db, 'usuarios', id), { activo });
+
+export const cambiarRol = (id: string, rol: Rol) => updateDoc(doc(db, 'usuarios', id), { rol });

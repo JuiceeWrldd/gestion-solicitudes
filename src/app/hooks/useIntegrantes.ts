@@ -4,11 +4,12 @@ import {
   CuentaSinPerfilError,
   cambiarActivo,
   cambiarDepartamento,
+  cambiarRol,
   crearIntegrante,
   obtenerIntegrantes,
   type NuevoIntegrante,
 } from '../services/integrantes';
-import type { Integrante } from '../types';
+import type { Integrante, Rol } from '../types';
 
 // Equipo de la empresa y las acciones del admin sobre él. Los errores quedan en `error` para mostrarlos.
 export function useIntegrantes(orgId: string) {
@@ -74,5 +75,16 @@ export function useIntegrantes(orgId: string) {
     }
   };
 
-  return { integrantes, cargando, error, setError, crear, moverDeOficina, activar };
+  // Nombrar o quitar administradores de la empresa
+  const asignarRol = async (id: string, rol: Rol) => {
+    try {
+      await cambiarRol(id, rol);
+      setIntegrantes((prev) => prev.map((i) => (i.id === id ? { ...i, rol } : i)));
+    } catch (err) {
+      console.error('Error al cambiar el rol:', err);
+      setError('No se pudo cambiar el rol del integrante.');
+    }
+  };
+
+  return { integrantes, cargando, error, setError, crear, moverDeOficina, activar, asignarRol };
 }

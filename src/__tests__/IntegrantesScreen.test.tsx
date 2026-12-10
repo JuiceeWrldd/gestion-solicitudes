@@ -1,5 +1,5 @@
 import { cleanup, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest';
 import { createUserWithEmailAndPassword, deleteUser, signOut, updateProfile } from 'firebase/auth';
 import { getDocs, setDoc, updateDoc, where } from 'firebase/firestore';
 import { FirebaseError } from 'firebase/app';
@@ -298,6 +298,64 @@ describe('IntegrantesScreen', () => {
 
       expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cambiar la oficina.');
       expect(screen.getByLabelText('Oficina de Ana Gómez')).toHaveValue('Logística');
+    });
+  });
+
+  describe('administradores', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    const confirmar = (respuesta: boolean) => vi.spyOn(window, 'confirm').mockReturnValue(respuesta);
+    const botonRol = (nombre: string, texto: string) => within(filaDe(nombre)).getByRole('button', { name: texto });
+
+    it('el admin no puede quitarse su propio rol', async () => {
+      await screen.findByText('Equipo (2)');
+
+      expect(within(filaDe('Laura Admin')).queryByRole('button', { name: 'Quitar admin' })).not.toBeInTheDocument();
+    });
+
+    it('hace admin a alguien, preguntando antes, y luego le quita el rol', async () => {
+      const pregunta = confirmar(true);
+      await screen.findByText('Equipo (2)');
+
+      fireEvent.click(botonRol('Ana Gómez', 'Hacer admin'));
+      expect(pregunta.mock.calls[0][0]).toContain('¿Hacer administrador a Ana Gómez?');
+      await waitFor(() => expect(updateDoc).toHaveBeenCalledWith({ ruta: 'usuarios/ana' }, { rol: 'admin' }));
+      expect(await within(filaDe('Ana Gómez')).findByText('Admin')).toBeInTheDocument();
+
+      fireEvent.click(botonRol('Ana Gómez', 'Quitar admin'));
+      await waitFor(() => expect(updateDoc).toHaveBeenLastCalledWith({ ruta: 'usuarios/ana' }, { rol: 'usuario' }));
+      await waitFor(() => expect(within(filaDe('Ana Gómez')).queryByText('Admin')).not.toBeInTheDocument());
+    });
+
+    it('si se cancela la pregunta, no cambia nada', async () => {
+      confirmar(false);
+      await screen.findByText('Equipo (2)');
+
+      fireEvent.click(botonRol('Ana Gómez', 'Hacer admin'));
+
+      expect(updateDoc).not.toHaveBeenCalled();
+    });
+
+    it('a una cuenta desactivada no se le ofrece cambiar el rol', async () => {
+      confirmar(true);
+      await screen.findByText('Equipo (2)');
+
+      fireEvent.click(botonRol('Ana Gómez', 'Desactivar'));
+      await within(filaDe('Ana Gómez')).findByText('Desactivado');
+
+      expect(within(filaDe('Ana Gómez')).queryByRole('button', { name: 'Hacer admin' })).not.toBeInTheDocument();
+    });
+
+    it('avisa si no se pudo cambiar el rol', async () => {
+      confirmar(true);
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.mocked(updateDoc).mockRejectedValue(new Error('permission-denied'));
+      await screen.findByText('Equipo (2)');
+
+      fireEvent.click(botonRol('Ana Gómez', 'Hacer admin'));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cambiar el rol del integrante.');
+      expect(within(filaDe('Ana Gómez')).queryByText('Admin')).not.toBeInTheDocument();
     });
   });
 });

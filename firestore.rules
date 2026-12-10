@@ -144,15 +144,18 @@ service cloud.firestore {
         );
 
       allow update:
-        // el admin cambia la oficina y activa o desactiva a los de su empresa (a sí mismo no se desactiva)
+        // el admin cambia la oficina, activa o desactiva y nombra o quita administradores en su empresa.
+        // A sí mismo no se desactiva ni se quita el rol: así la empresa nunca se queda sin admin
         if (esAdmin()
             && resource.data.get('orgId', null) == miOrg()
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['departamento', 'activo'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['departamento', 'activo', 'rol'])
+            && request.resource.data.rol in ['usuario', 'admin']
             // si cambia de oficina, tiene que ser una de su empresa (si no cambia, puede quedarse en una ya quitada)
             && (request.resource.data.departamento == resource.data.departamento
                 || oficinaDeMiEmpresa(request.resource.data.departamento))
             && request.resource.data.get('activo', true) is bool
-            && !(uid == request.auth.uid && request.resource.data.get('activo', true) == false))
+            && !(uid == request.auth.uid
+                 && (request.resource.data.get('activo', true) == false || request.resource.data.rol != resource.data.rol)))
         // cada uno puede quitar su propia marca de "cambiar clave", pero no tocar su rol, oficina ni empresa
         || (estaAutenticado()
             && request.auth.uid == uid

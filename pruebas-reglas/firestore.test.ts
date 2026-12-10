@@ -339,9 +339,8 @@ describe('usuarios', () => {
     await assertSucceeds(updateDoc(doc(db, 'usuarios/beto'), { activo: true }));
   });
 
-  it('el admin no se desactiva a sí mismo, no cambia roles ni toca otra empresa', async () => {
+  it('el admin no se desactiva a sí mismo ni toca otra empresa (los roles, en "varios administradores")', async () => {
     await assertFails(updateDoc(doc(como('admin1'), 'usuarios/admin1'), { activo: false }));
-    await assertFails(updateDoc(doc(como('admin1'), 'usuarios/ana'), { rol: 'admin' }));
     await assertFails(updateDoc(doc(como('admin2'), 'usuarios/ana'), { activo: false }));
   });
 
@@ -497,5 +496,36 @@ describe('oficinas propias de la empresa', () => {
       perfil('Nuevo Admin', 'nuevo@tres.com', { rol: 'admin', orgId: 'org-nueva', departamento: 'Bodega Norte' }),
     );
     await assertFails(lote.commit());
+  });
+});
+
+describe('varios administradores', () => {
+  it('el admin nombra administrador a alguien de su empresa y luego le quita el rol', async () => {
+    const db = como('admin1');
+    await assertSucceeds(updateDoc(doc(db, 'usuarios/ana'), { rol: 'admin' }));
+    await assertSucceeds(updateDoc(doc(db, 'usuarios/ana'), { rol: 'usuario' }));
+  });
+
+  it('no se quita su propio rol, así la empresa nunca se queda sin admin', async () => {
+    await assertFails(updateDoc(doc(como('admin1'), 'usuarios/admin1'), { rol: 'usuario' }));
+  });
+
+  it('solo existen los roles usuario y admin', async () => {
+    await assertFails(updateDoc(doc(como('admin1'), 'usuarios/ana'), { rol: 'superadmin' }));
+  });
+
+  it('nadie más cambia roles: ni un usuario, ni el admin de otra empresa, ni un admin sin verificar', async () => {
+    await assertFails(updateDoc(doc(como('ana'), 'usuarios/ana'), { rol: 'admin' }));
+    await assertFails(updateDoc(doc(como('admin2'), 'usuarios/ana'), { rol: 'admin' }));
+    await assertFails(updateDoc(doc(como('admin1SinVerificar'), 'usuarios/ana'), { rol: 'admin' }));
+  });
+
+  it('el admin nuevo, con su correo verificado, administra la empresa', async () => {
+    await assertSucceeds(updateDoc(doc(como('admin1'), 'usuarios/ana'), { rol: 'admin' }));
+    const anaVerificada = env.authenticatedContext('ana', { email: 'ana@uno.com', email_verified: true }).firestore();
+    await assertSucceeds(getDoc(doc(anaVerificada, 'solicitudes/de-beto')));
+    await assertSucceeds(updateDoc(doc(anaVerificada, 'organizaciones/org1'), { nombre: 'Empresa Uno S.A.S' }));
+    // sin verificar el correo todavía no puede
+    await assertFails(getDoc(doc(como('ana'), 'solicitudes/de-beto')));
   });
 });

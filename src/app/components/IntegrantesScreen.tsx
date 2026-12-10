@@ -5,6 +5,7 @@ import { useIntegrantes } from '../hooks/useIntegrantes';
 import { limpiarTexto } from '../utils/texto';
 import { esCorreoValido } from '../utils/validaciones';
 import { AvisoError, ErrorCampo, claseCampo } from './Formulario';
+import type { Integrante } from '../types';
 
 interface IntegrantesScreenProps {
   orgId: string;
@@ -21,7 +22,7 @@ interface ClaveGenerada {
 const FORM_VACIO = { nombre: '', email: '', departamento: '' };
 
 export function IntegrantesScreen({ orgId, adminUid, oficinas }: IntegrantesScreenProps) {
-  const { integrantes, cargando, error, setError, crear, moverDeOficina, activar } = useIntegrantes(orgId);
+  const { integrantes, cargando, error, setError, crear, moverDeOficina, activar, asignarRol } = useIntegrantes(orgId);
 
   const [form, setForm] = useState(FORM_VACIO);
   const [formErrors, setFormErrors] = useState<Partial<typeof FORM_VACIO>>({});
@@ -42,6 +43,15 @@ export function IntegrantesScreen({ orgId, adminUid, oficinas }: IntegrantesScre
     else if (!esCorreoValido(email)) e.email = 'Ese correo no parece válido';
     if (!form.departamento) e.departamento = 'Elige su oficina';
     return e;
+  };
+
+  // Se pregunta antes: un admin ve y decide todas las solicitudes de la empresa
+  const cambiarRol = (i: Integrante) => {
+    const hacerAdmin = i.rol !== 'admin';
+    const pregunta = hacerAdmin
+      ? `¿Hacer administrador a ${i.nombre}? Podrá ver y decidir todas las solicitudes, y administrar el equipo y la empresa.`
+      : `¿Quitarle a ${i.nombre} el rol de administrador? Volverá a ver solo sus propias solicitudes.`;
+    if (window.confirm(pregunta)) asignarRol(i.id, hacerAdmin ? 'admin' : 'usuario');
   };
 
   const crearIntegrante = async (e: React.FormEvent) => {
@@ -75,7 +85,7 @@ export function IntegrantesScreen({ orgId, adminUid, oficinas }: IntegrantesScre
     <div className="max-w-4xl">
       <h1 className="text-gray-900 text-2xl font-extrabold mb-1">Integrantes</h1>
       <p className="text-gray-500 text-sm mb-6">
-        Personas de tu empresa. Aquí las agregas y defines en qué oficina están.
+        Personas de tu empresa. Aquí las agregas, defines en qué oficina están y quién más administra.
       </p>
 
       <AvisoError mensaje={error} onCerrar={() => setError(null)} className="mb-5" />
@@ -219,6 +229,14 @@ export function IntegrantesScreen({ orgId, adminUid, oficinas }: IntegrantesScre
                     </option>
                   ))}
                 </select>
+                {!esYo && activo && (
+                  <button
+                    onClick={() => cambiarRol(i)}
+                    className="md:w-32 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold hover:bg-gray-50"
+                  >
+                    {i.rol === 'admin' ? 'Quitar admin' : 'Hacer admin'}
+                  </button>
+                )}
                 {!esYo && (
                   <button
                     onClick={() => activar(i.id, !activo)}

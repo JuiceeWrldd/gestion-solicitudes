@@ -69,7 +69,8 @@ export function VerificarCorreoScreen({ email, onVerificado, onCerrarSesion }: V
         <h2 className="text-gray-900 text-xl font-extrabold mb-2">Verifica tu correo</h2>
         <p className="text-gray-500 text-sm leading-relaxed mb-6">
           Para administrar tu empresa necesitamos confirmar que <strong className="text-gray-900">{email}</strong> es
-          tuyo. Te enviamos un enlace: ábrelo y luego vuelve aquí.
+          tuyo. Abre el enlace que te enviamos y luego vuelve aquí. Si no lo tienes (por ejemplo, porque te acaban de
+          nombrar administrador), pídelo con «Reenviar correo».
         </p>
 
         {mensaje && (

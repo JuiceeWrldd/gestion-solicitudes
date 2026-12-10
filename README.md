@@ -34,7 +34,7 @@ Las capturas son del modo demo, con datos de ejemplo (ver [Probar sin cuenta](#p
 - Cada sección del panel tiene su propia dirección (por ejemplo `#/solicitudes`): al recargar se queda donde estabas y los botones Atrás y Adelante del navegador funcionan.
 - Rol de **administrador**: ver las solicitudes de su empresa, aprobarlas o rechazarlas, y responder a ellas.
 - Comentarios en cada solicitud: quien la hizo y el administrador pueden conversar sobre ella (también en tiempo real).
-- El administrador también agrega integrantes a su empresa (con una contraseña temporal que cada persona cambia en su primer ingreso), define en qué oficina está cada uno y puede desactivarlos.
+- El administrador también agrega integrantes a su empresa (con una contraseña temporal que cada persona cambia en su primer ingreso), define en qué oficina está cada uno, puede desactivarlos y puede nombrar a otros administradores (o quitarles el rol; a sí mismo no, para que la empresa nunca se quede sin uno).
 - Cada empresa ve solo sus propios datos.
 - Modo oscuro: sigue la preferencia del sistema y se puede cambiar desde el menú (la elección se recuerda).
 
