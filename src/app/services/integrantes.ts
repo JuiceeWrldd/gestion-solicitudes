@@ -1,6 +1,13 @@
 import { collection, doc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
-import { createUserWithEmailAndPassword, deleteUser, signOut, updateProfile, type User } from 'firebase/auth';
-import { db, getAuthSecundario } from '../config/firebase';
+import {
+  createUserWithEmailAndPassword,
+  deleteUser,
+  sendPasswordResetEmail,
+  signOut,
+  updateProfile,
+  type User,
+} from 'firebase/auth';
+import { auth, db, getAuthSecundario } from '../config/firebase';
 import { generarClave } from '../utils/clave';
 import type { Integrante, PerfilUsuario, Rol } from '../types';
 
@@ -60,6 +67,13 @@ export async function crearIntegrante({ nombre, email, departamento, orgId }: Nu
   } finally {
     await signOut(authSecundario);
   }
+}
+
+// Invitación: Firebase le manda a la persona un correo con un enlace para crear su propia contraseña
+// (es el mismo correo de "olvidé mi contraseña", así que no necesita servidor ni plan de pago)
+export function enviarInvitacion(email: string) {
+  auth.languageCode = 'es';
+  return sendPasswordResetEmail(auth, email);
 }
 
 export const cambiarDepartamento = (id: string, departamento: string) =>

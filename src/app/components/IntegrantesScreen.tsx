@@ -17,12 +17,14 @@ interface ClaveGenerada {
   nombre: string;
   email: string;
   clave: string;
+  invitacion: 'enviada' | 'fallo' | 'enviando'; // el correo con el enlace para crear su contraseña
 }
 
 const FORM_VACIO = { nombre: '', email: '', departamento: '' };
 
 export function IntegrantesScreen({ orgId, adminUid, oficinas }: IntegrantesScreenProps) {
-  const { integrantes, cargando, error, setError, crear, moverDeOficina, activar, asignarRol } = useIntegrantes(orgId);
+  const { integrantes, cargando, error, setError, crear, invitar, moverDeOficina, activar, asignarRol } =
+    useIntegrantes(orgId);
 
   const [form, setForm] = useState(FORM_VACIO);
   const [formErrors, setFormErrors] = useState<Partial<typeof FORM_VACIO>>({});
@@ -62,13 +64,25 @@ export function IntegrantesScreen({ orgId, adminUid, oficinas }: IntegrantesScre
     if (Object.keys(errores).length > 0) return setFormErrors(errores);
 
     setCreando(true);
-    const clave = await crear({ nombre, email, departamento: form.departamento });
+    const creado = await crear({ nombre, email, departamento: form.departamento });
     setCreando(false);
-    if (!clave) return;
+    if (!creado) return;
 
-    setClaveGenerada({ nombre, email, clave });
+    setClaveGenerada({
+      nombre,
+      email,
+      clave: creado.clave,
+      invitacion: creado.invitacionEnviada ? 'enviada' : 'fallo',
+    });
     setCopiada(false);
     setForm(FORM_VACIO);
+  };
+
+  const reenviarInvitacion = async () => {
+    if (!claveGenerada) return;
+    setClaveGenerada({ ...claveGenerada, invitacion: 'enviando' });
+    const enviada = await invitar(claveGenerada.email);
+    setClaveGenerada((c) => c && { ...c, invitacion: enviada ? 'enviada' : 'fallo' });
   };
 
   const copiarClave = async () => {
@@ -93,9 +107,20 @@ export function IntegrantesScreen({ orgId, adminUid, oficinas }: IntegrantesScre
       {claveGenerada && (
         <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4">
           <p className="text-green-800 text-sm font-semibold mb-1">Integrante creado: {claveGenerada.nombre}</p>
-          <p className="text-green-700 text-sm mb-3">
-            Entrégale esta contraseña temporal a <strong>{claveGenerada.email}</strong>. No se vuelve a mostrar, y al
-            entrar tendrá que cambiarla.
+          <p className="text-green-700 text-sm mb-3" role="status">
+            {claveGenerada.invitacion === 'fallo' ? (
+              <>
+                No se pudo enviar el correo de invitación a <strong>{claveGenerada.email}</strong>. Intenta reenviarlo o
+                entrégale esta contraseña temporal.
+              </>
+            ) : (
+              <>
+                Le enviamos a <strong>{claveGenerada.email}</strong> un correo con un enlace para crear su contraseña
+                (llega como «restablecer contraseña», es normal). Si no le llega (que revise también el spam), entrégale
+                esta contraseña temporal.
+              </>
+            )}{' '}
+            La clave no se vuelve a mostrar, y en su primer ingreso tendrá que crear la suya.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <code className="rounded-lg bg-superficie border border-green-200 px-3 py-2 text-base font-bold tracking-wider text-gray-900">
@@ -106,6 +131,13 @@ export function IntegrantesScreen({ orgId, adminUid, oficinas }: IntegrantesScre
               className="flex items-center gap-2 rounded-lg border border-green-300 bg-superficie px-3 py-2 text-sm font-semibold text-green-700 hover:bg-green-100"
             >
               <Copy size={14} /> {copiada ? 'Copiada' : 'Copiar'}
+            </button>
+            <button
+              onClick={reenviarInvitacion}
+              disabled={claveGenerada.invitacion === 'enviando'}
+              className="rounded-lg border border-green-300 bg-superficie px-3 py-2 text-sm font-semibold text-green-700 hover:bg-green-100 disabled:opacity-60"
+            >
+              {claveGenerada.invitacion === 'enviando' ? 'Enviando...' : 'Reenviar correo'}
             </button>
             <button
               onClick={() => setClaveGenerada(null)}

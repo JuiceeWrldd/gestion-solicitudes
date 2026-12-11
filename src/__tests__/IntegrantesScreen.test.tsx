@@ -1,18 +1,26 @@
 import { cleanup, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest';
-import { createUserWithEmailAndPassword, deleteUser, signOut, updateProfile } from 'firebase/auth';
+import {
+  createUserWithEmailAndPassword,
+  deleteUser,
+  sendPasswordResetEmail,
+  signOut,
+  updateProfile,
+} from 'firebase/auth';
 import { getDocs, setDoc, updateDoc, where } from 'firebase/firestore';
 import { FirebaseError } from 'firebase/app';
 import { IntegrantesScreen } from '../app/components/IntegrantesScreen';
 import { DEPARTAMENTOS } from '../app/config/departamentos';
 
 const authSecundario = vi.hoisted(() => ({ nombre: 'auth-secundario' }));
+const authPrincipal = vi.hoisted(() => ({ nombre: 'auth-principal', languageCode: null as string | null }));
 
 vi.mock('firebase/auth', () => ({
   createUserWithEmailAndPassword: vi.fn(),
   updateProfile: vi.fn(),
   deleteUser: vi.fn(),
   signOut: vi.fn(),
+  sendPasswordResetEmail: vi.fn(),
 }));
 vi.mock('firebase/firestore', () => ({
   collection: (_db: unknown, nombre: string) => ({ nombre }),
@@ -23,7 +31,7 @@ vi.mock('firebase/firestore', () => ({
   setDoc: vi.fn(),
   updateDoc: vi.fn(),
 }));
-vi.mock('../app/config/firebase', () => ({ db: {}, getAuthSecundario: () => authSecundario }));
+vi.mock('../app/config/firebase', () => ({ auth: authPrincipal, db: {}, getAuthSecundario: () => authSecundario }));
 vi.mock('../app/utils/clave', () => ({ generarClave: () => 'ClaveTemporal1' }));
 
 // Un perfil de Firestore, tal como lo devuelve getDocs
@@ -61,6 +69,7 @@ describe('IntegrantesScreen', () => {
     vi.mocked(updateProfile).mockResolvedValue(undefined);
     vi.mocked(signOut).mockResolvedValue(undefined);
     vi.mocked(deleteUser).mockResolvedValue(undefined);
+    vi.mocked(sendPasswordResetEmail).mockResolvedValue(undefined);
     vi.mocked(setDoc).mockResolvedValue(undefined);
     vi.mocked(updateDoc).mockResolvedValue(undefined);
     render(<IntegrantesScreen orgId="gestiosync" adminUid="admin1" oficinas={DEPARTAMENTOS} />);
@@ -194,6 +203,33 @@ describe('IntegrantesScreen', () => {
       expect(screen.getByText(/Integrante creado: Luis Pérez/)).toBeInTheDocument();
       expect(screen.getByLabelText('Nombre y apellido')).toHaveValue('');
       expect(getDocs).toHaveBeenCalledTimes(2); // la carga inicial y la recarga
+    });
+
+    it('le manda la invitación por correo, en español, y deja la clave de respaldo', async () => {
+      await screen.findByText('Equipo (2)');
+      llenarFormulario('Luis Pérez', 'luis@empresa.com', 'Logística');
+      crear();
+
+      expect(await screen.findByText(/Le enviamos a/)).toHaveTextContent('luis@empresa.com');
+      expect(sendPasswordResetEmail).toHaveBeenCalledWith(authPrincipal, 'luis@empresa.com');
+      expect(authPrincipal.languageCode).toBe('es');
+      expect(screen.getByText('ClaveTemporal1')).toBeInTheDocument();
+    });
+
+    it('si la invitación no sale, lo avisa, deja la clave y permite reenviarla', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.mocked(sendPasswordResetEmail).mockRejectedValueOnce(new Error('sin red'));
+      await screen.findByText('Equipo (2)');
+      llenarFormulario('Luis Pérez', 'luis@empresa.com', 'Logística');
+      crear();
+
+      expect(await screen.findByText(/No se pudo enviar el correo de invitación/)).toBeInTheDocument();
+      expect(screen.getByText('ClaveTemporal1')).toBeInTheDocument();
+      expect(setDoc).toHaveBeenCalled(); // el integrante sí quedó creado
+
+      fireEvent.click(screen.getByRole('button', { name: 'Reenviar correo' }));
+      expect(await screen.findByText(/Le enviamos a/)).toBeInTheDocument();
+      expect(sendPasswordResetEmail).toHaveBeenCalledTimes(2);
     });
 
     it('cierra siempre la sesión secundaria', async () => {

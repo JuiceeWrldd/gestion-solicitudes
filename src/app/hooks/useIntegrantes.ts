@@ -6,6 +6,7 @@ import {
   cambiarDepartamento,
   cambiarRol,
   crearIntegrante,
+  enviarInvitacion,
   obtenerIntegrantes,
   type NuevoIntegrante,
 } from '../services/integrantes';
@@ -33,13 +34,28 @@ export function useIntegrantes(orgId: string) {
     cargar();
   }, [cargar]);
 
-  // Devuelve la contraseña temporal, o null si no se pudo crear
-  const crear = async (datos: Omit<NuevoIntegrante, 'orgId'>): Promise<string | null> => {
+  // Manda (o vuelve a mandar) el correo de invitación. No lanza error: devuelve si se pudo enviar,
+  // porque si falla la persona igual puede entrar con la clave temporal
+  const invitar = async (email: string): Promise<boolean> => {
+    try {
+      await enviarInvitacion(email);
+      return true;
+    } catch (err) {
+      console.error('Error al enviar la invitación:', err);
+      return false;
+    }
+  };
+
+  // Crea el integrante y le manda la invitación. Devuelve la contraseña temporal (el respaldo por si el correo
+  // no llega) y si la invitación salió, o null si no se pudo crear
+  const crear = async (
+    datos: Omit<NuevoIntegrante, 'orgId'>,
+  ): Promise<{ clave: string; invitacionEnviada: boolean } | null> => {
     setError(null);
     try {
       const clave = await crearIntegrante({ ...datos, orgId });
       cargar();
-      return clave;
+      return { clave, invitacionEnviada: await invitar(datos.email) };
     } catch (err) {
       console.error('Error al crear integrante:', err);
       if (err instanceof FirebaseError && err.code === 'auth/email-already-in-use') {
@@ -86,5 +102,5 @@ export function useIntegrantes(orgId: string) {
     }
   };
 
-  return { integrantes, cargando, error, setError, crear, moverDeOficina, activar, asignarRol };
+  return { integrantes, cargando, error, setError, crear, invitar, moverDeOficina, activar, asignarRol };
 }
